@@ -1,0 +1,256 @@
+[Global_parameters]
+Min_value: 0.337242
+Max_value: 73.644829
+
+[uCluster]
+uCluster_number: 0
+feature_number: 4
+data_number: 4833
+density: 160000.000000
+size: 0.050000,0.050000,0.050000,0.050000
+center: 0.895561,0.013862,0.011269,0.004997
+score: 0.000000
+creation_date: 20
+last_update: 9999
+
+[uCluster]
+uCluster_number: 1
+feature_number: 4
+data_number: 3844
+density: 160000.000000
+size: 0.050000,0.050000,0.050000,0.050000
+center: 0.919891,0.039530,0.019935,0.012573
+score: 0.000000
+creation_date: 37
+last_update: 9999
+
+[uCluster]
+uCluster_number: 2
+feature_number: 4
+data_number: 2533
+density: 160000.000000
+size: 0.050000,0.050000,0.050000,0.050000
+center: 0.884767,0.042209,0.020669,0.014559
+score: 0.000000
+creation_date: 146
+last_update: 9993
+
+[uCluster]
+uCluster_number: 3
+feature_number: 4
+data_number: 1630
+density: 160000.000000
+size: 0.050000,0.050000,0.050000,0.050000
+center: 0.888143,0.069322,0.027155,0.020247
+score: 0.000000
+creation_date: 152
+last_update: 9995
+
+[uCluster]
+uCluster_number: 4
+feature_number: 4
+data_number: 1076
+density: 160000.000000
+size: 0.050000,0.050000,0.050000,0.050000
+center: 0.901526,0.101614,0.033464,0.028664
+score: 0.000000
+creation_date: 159
+last_update: 9969
+
+[uCluster]
+uCluster_number: 5
+feature_number: 4
+data_number: 997
+density: 160000.000000
+size: 0.050000,0.050000,0.050000,0.050000
+center: 0.927901,0.109758,0.034896,0.024169
+score: 0.000000
+creation_date: 170
+last_update: 9969
+
+[uCluster]
+uCluster_number: 6
+feature_number: 4
+data_number: 1567
+density: 160000.000000
+size: 0.050000,0.050000,0.050000,0.050000
+center: 0.934642,0.073042,0.027944,0.021179
+score: 0.000000
+creation_date: 172
+last_update: 9939
+
+[uCluster]
+uCluster_number: 7
+feature_number: 4
+data_number: 391
+density: 160000.000000
+size: 0.050000,0.050000,0.050000,0.050000
+center: 0.937216,0.136898,0.039334,0.033424
+score: 0.000000
+creation_date: 556
+last_update: 9941
+
+[uCluster]
+uCluster_number: 8
+feature_number: 4
+data_number: 263
+density: 160000.000000
+size: 0.050000,0.050000,0.050000,0.050000
+center: 0.957993,0.109556,0.034861,0.018365
+score: 0.000000
+creation_date: 1168
+last_update: 9816
+
+[uCluster]
+uCluster_number: 9
+feature_number: 4
+data_number: 261
+density: 160000.000000
+size: 0.050000,0.050000,0.050000,0.050000
+center: 0.962321,0.074697,0.028289,0.018365
+score: 0.000000
+creation_date: 1170
+last_update: 9814
+
+[uCluster]
+uCluster_number: 10
+feature_number: 4
+data_number: 188
+density: 160000.000000
+size: 0.050000,0.050000,0.050000,0.050000
+center: 0.966008,0.042802,0.020829,0.018365
+score: 0.000000
+creation_date: 1171
+last_update: 9745
+
+[uCluster]
+uCluster_number: 11
+feature_number: 4
+data_number: 125
+density: 160000.000000
+size: 0.050000,0.050000,0.050000,0.050000
+center: 0.945008,0.172805,0.044593,0.039098
+score: 0.000000
+creation_date: 1405
+last_update: 9738
+
+[uCluster]
+uCluster_number: 12
+feature_number: 4
+data_number: 105
+density: 160000.000000
+size: 0.050000,0.050000,0.050000,0.050000
+center: 0.918527,0.167668,0.043876,0.017852
+score: 0.000000
+creation_date: 1411
+last_update: 9968
+
+[uCluster]
+uCluster_number: 13
+feature_number: 4
+data_number: 2318
+density: 160000.000000
+size: 0.050000,0.050000,0.050000,0.050000
+center: 0.921524,0.013895,0.011284,0.007363
+score: 0.000000
+creation_date: 2288
+last_update: 9999
+
+[uCluster]
+uCluster_number: 14
+feature_number: 4
+data_number: 316
+density: 160000.000000
+size: 0.050000,0.050000,0.050000,0.050000
+center: 0.911146,0.135730,0.039152,0.021168
+score: 0.000000
+creation_date: 3652
+last_update: 9969
+
+[uCluster]
+uCluster_number: 15
+feature_number: 4
+data_number: 59
+density: 160000.000000
+size: 0.050000,0.050000,0.050000,0.050000
+center: 0.966271,0.145911,0.040711,0.028883
+score: 0.000000
+creation_date: 6085
+last_update: 9957
+
+[uCluster]
+uCluster_number: 16
+feature_number: 4
+data_number: 35
+density: 160000.000000
+size: 0.050000,0.050000,0.050000,0.050000
+center: 0.952684,0.200855,0.048340,0.041040
+score: 0.000000
+creation_date: 6098
+last_update: 9959
+
+[uCluster]
+uCluster_number: 17
+feature_number: 4
+data_number: 16
+density: 160000.000000
+size: 0.050000,0.050000,0.050000,0.050000
+center: 0.932376,0.228036,0.051733,0.036066
+score: 0.000000
+creation_date: 8754
+last_update: 9967
+
+[uCluster]
+uCluster_number: 18
+feature_number: 4
+data_number: 12
+density: 160000.000000
+size: 0.050000,0.050000,0.050000,0.050000
+center: 0.945983,0.263200,0.055841,0.048274
+score: 0.000000
+creation_date: 8864
+last_update: 9966
+
+[uCluster]
+uCluster_number: 19
+feature_number: 4
+data_number: 5
+density: 160000.000000
+size: 0.050000,0.050000,0.050000,0.050000
+center: 0.976598,0.173955,0.044752,0.038005
+score: 0.000000
+creation_date: 9594
+last_update: 9958
+
+[uCluster]
+uCluster_number: 20
+feature_number: 4
+data_number: 14
+density: 160000.000000
+size: 0.050000,0.050000,0.050000,0.050000
+center: 0.988176,0.112297,0.035332,0.030635
+score: 0.000000
+creation_date: 9597
+last_update: 9956
+
+[uCluster]
+uCluster_number: 21
+feature_number: 4
+data_number: 6
+density: 160000.000000
+size: 0.050000,0.050000,0.050000,0.050000
+center: 0.997141,0.065210,0.026259,0.019503
+score: 0.000000
+creation_date: 9600
+last_update: 9605
+
+[uCluster]
+uCluster_number: 22
+feature_number: 4
+data_number: 4
+density: 160000.000000
+size: 0.050000,0.050000,0.050000,0.050000
+center: 0.973487,0.238785,0.053020,0.030195
+score: 0.000000
+creation_date: 9949
+last_update: 9960

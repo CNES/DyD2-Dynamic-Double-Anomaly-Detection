@@ -1,0 +1,1554 @@
+[Global_parameters]
+Min_value: 62.005718
+Max_value: 77.323250
+
+[uCluster]
+uCluster_number: 0
+feature_number: 1
+data_number: 296
+density: 100.000000
+size: 0.010000
+center: 0.369938
+score: 0.000000
+creation_date: 0
+last_update: 9992
+
+[uCluster]
+uCluster_number: 1
+feature_number: 1
+data_number: 277
+density: 100.000000
+size: 0.010000
+center: 0.213393
+score: 0.000000
+creation_date: 1
+last_update: 9977
+
+[uCluster]
+uCluster_number: 2
+feature_number: 1
+data_number: 277
+density: 100.000000
+size: 0.010000
+center: 0.271792
+score: 0.000000
+creation_date: 3
+last_update: 9996
+
+[uCluster]
+uCluster_number: 3
+feature_number: 1
+data_number: 304
+density: 100.000000
+size: 0.010000
+center: 0.199444
+score: 0.000000
+creation_date: 4
+last_update: 9972
+
+[uCluster]
+uCluster_number: 4
+feature_number: 1
+data_number: 266
+density: 100.000000
+size: 0.010000
+center: 0.157385
+score: 0.000000
+creation_date: 6
+last_update: 9978
+
+[uCluster]
+uCluster_number: 5
+feature_number: 1
+data_number: 257
+density: 100.000000
+size: 0.010000
+center: 0.289910
+score: 0.000000
+creation_date: 7
+last_update: 9968
+
+[uCluster]
+uCluster_number: 6
+feature_number: 1
+data_number: 240
+density: 100.000000
+size: 0.010000
+center: 0.149921
+score: 0.000000
+creation_date: 8
+last_update: 9963
+
+[uCluster]
+uCluster_number: 7
+feature_number: 1
+data_number: 304
+density: 100.000000
+size: 0.010000
+center: 0.381574
+score: 0.000000
+creation_date: 10
+last_update: 9905
+
+[uCluster]
+uCluster_number: 8
+feature_number: 1
+data_number: 306
+density: 100.000000
+size: 0.010000
+center: 0.338315
+score: 0.000000
+creation_date: 11
+last_update: 9971
+
+[uCluster]
+uCluster_number: 9
+feature_number: 1
+data_number: 281
+density: 100.000000
+size: 0.010000
+center: 0.218490
+score: 0.000000
+creation_date: 13
+last_update: 9977
+
+[uCluster]
+uCluster_number: 10
+feature_number: 1
+data_number: 271
+density: 100.000000
+size: 0.010000
+center: 0.244282
+score: 0.000000
+creation_date: 14
+last_update: 9979
+
+[uCluster]
+uCluster_number: 11
+feature_number: 1
+data_number: 258
+density: 100.000000
+size: 0.010000
+center: 0.249587
+score: 0.000000
+creation_date: 15
+last_update: 9979
+
+[uCluster]
+uCluster_number: 12
+feature_number: 1
+data_number: 279
+density: 100.000000
+size: 0.010000
+center: 0.312467
+score: 0.000000
+creation_date: 16
+last_update: 9935
+
+[uCluster]
+uCluster_number: 13
+feature_number: 1
+data_number: 288
+density: 100.000000
+size: 0.010000
+center: 0.357828
+score: 0.000000
+creation_date: 17
+last_update: 9924
+
+[uCluster]
+uCluster_number: 14
+feature_number: 1
+data_number: 263
+density: 100.000000
+size: 0.010000
+center: 0.208284
+score: 0.000000
+creation_date: 19
+last_update: 9969
+
+[uCluster]
+uCluster_number: 15
+feature_number: 1
+data_number: 294
+density: 100.000000
+size: 0.010000
+center: 0.349406
+score: 0.000000
+creation_date: 20
+last_update: 9964
+
+[uCluster]
+uCluster_number: 16
+feature_number: 1
+data_number: 251
+density: 100.000000
+size: 0.010000
+center: 0.225737
+score: 0.000000
+creation_date: 22
+last_update: 9965
+
+[uCluster]
+uCluster_number: 17
+feature_number: 1
+data_number: 221
+density: 100.000000
+size: 0.010000
+center: 0.132954
+score: 0.000000
+creation_date: 23
+last_update: 9999
+
+[uCluster]
+uCluster_number: 18
+feature_number: 1
+data_number: 105
+density: 100.000000
+size: 0.010000
+center: 0.415539
+score: 0.000000
+creation_date: 24
+last_update: 9802
+
+[uCluster]
+uCluster_number: 19
+feature_number: 1
+data_number: 111
+density: 100.000000
+size: 0.010000
+center: 0.511213
+score: 0.000000
+creation_date: 27
+last_update: 9991
+
+[uCluster]
+uCluster_number: 20
+feature_number: 1
+data_number: 78
+density: 100.000000
+size: 0.010000
+center: 0.537380
+score: 0.000000
+creation_date: 28
+last_update: 9933
+
+[uCluster]
+uCluster_number: 21
+feature_number: 1
+data_number: 261
+density: 100.000000
+size: 0.010000
+center: 0.388921
+score: 0.000000
+creation_date: 29
+last_update: 9994
+
+[uCluster]
+uCluster_number: 22
+feature_number: 1
+data_number: 116
+density: 100.000000
+size: 0.010000
+center: 0.466946
+score: 0.000000
+creation_date: 30
+last_update: 9793
+
+[uCluster]
+uCluster_number: 23
+feature_number: 1
+data_number: 275
+density: 100.000000
+size: 0.010000
+center: 0.302570
+score: 0.000000
+creation_date: 31
+last_update: 9997
+
+[uCluster]
+uCluster_number: 24
+feature_number: 1
+data_number: 92
+density: 100.000000
+size: 0.010000
+center: 0.520786
+score: 0.000000
+creation_date: 33
+last_update: 9799
+
+[uCluster]
+uCluster_number: 25
+feature_number: 1
+data_number: 75
+density: 100.000000
+size: 0.010000
+center: 0.543707
+score: 0.000000
+creation_date: 35
+last_update: 9582
+
+[uCluster]
+uCluster_number: 26
+feature_number: 1
+data_number: 308
+density: 100.000000
+size: 0.010000
+center: 0.325181
+score: 0.000000
+creation_date: 37
+last_update: 9955
+
+[uCluster]
+uCluster_number: 27
+feature_number: 1
+data_number: 126
+density: 100.000000
+size: 0.010000
+center: 0.478952
+score: 0.000000
+creation_date: 38
+last_update: 9989
+
+[uCluster]
+uCluster_number: 28
+feature_number: 1
+data_number: 96
+density: 100.000000
+size: 0.010000
+center: 0.405699
+score: 0.000000
+creation_date: 40
+last_update: 9986
+
+[uCluster]
+uCluster_number: 29
+feature_number: 1
+data_number: 288
+density: 100.000000
+size: 0.010000
+center: 0.296813
+score: 0.000000
+creation_date: 43
+last_update: 9997
+
+[uCluster]
+uCluster_number: 30
+feature_number: 1
+data_number: 239
+density: 100.000000
+size: 0.010000
+center: 0.186515
+score: 0.000000
+creation_date: 45
+last_update: 9890
+
+[uCluster]
+uCluster_number: 31
+feature_number: 1
+data_number: 258
+density: 100.000000
+size: 0.010000
+center: 0.258424
+score: 0.000000
+creation_date: 47
+last_update: 9982
+
+[uCluster]
+uCluster_number: 32
+feature_number: 1
+data_number: 257
+density: 100.000000
+size: 0.010000
+center: 0.168598
+score: 0.000000
+creation_date: 63
+last_update: 9973
+
+[uCluster]
+uCluster_number: 33
+feature_number: 1
+data_number: 112
+density: 100.000000
+size: 0.010000
+center: 0.420958
+score: 0.000000
+creation_date: 70
+last_update: 9952
+
+[uCluster]
+uCluster_number: 34
+feature_number: 1
+data_number: 109
+density: 100.000000
+size: 0.010000
+center: 0.490766
+score: 0.000000
+creation_date: 72
+last_update: 9953
+
+[uCluster]
+uCluster_number: 35
+feature_number: 1
+data_number: 62
+density: 100.000000
+size: 0.010000
+center: 0.575186
+score: 0.000000
+creation_date: 73
+last_update: 9740
+
+[uCluster]
+uCluster_number: 36
+feature_number: 1
+data_number: 277
+density: 100.000000
+size: 0.010000
+center: 0.276949
+score: 0.000000
+creation_date: 79
+last_update: 9996
+
+[uCluster]
+uCluster_number: 37
+feature_number: 1
+data_number: 122
+density: 100.000000
+size: 0.010000
+center: 0.456366
+score: 0.000000
+creation_date: 83
+last_update: 9988
+
+[uCluster]
+uCluster_number: 38
+feature_number: 1
+data_number: 235
+density: 100.000000
+size: 0.010000
+center: 0.144507
+score: 0.000000
+creation_date: 97
+last_update: 9981
+
+[uCluster]
+uCluster_number: 39
+feature_number: 1
+data_number: 284
+density: 100.000000
+size: 0.010000
+center: 0.318089
+score: 0.000000
+creation_date: 109
+last_update: 9995
+
+[uCluster]
+uCluster_number: 40
+feature_number: 1
+data_number: 237
+density: 100.000000
+size: 0.010000
+center: 0.282389
+score: 0.000000
+creation_date: 114
+last_update: 9980
+
+[uCluster]
+uCluster_number: 41
+feature_number: 1
+data_number: 216
+density: 100.000000
+size: 0.010000
+center: 0.180480
+score: 0.000000
+creation_date: 120
+last_update: 9890
+
+[uCluster]
+uCluster_number: 42
+feature_number: 1
+data_number: 298
+density: 100.000000
+size: 0.010000
+center: 0.363623
+score: 0.000000
+creation_date: 132
+last_update: 9985
+
+[uCluster]
+uCluster_number: 43
+feature_number: 1
+data_number: 279
+density: 100.000000
+size: 0.010000
+center: 0.163374
+score: 0.000000
+creation_date: 133
+last_update: 9978
+
+[uCluster]
+uCluster_number: 44
+feature_number: 1
+data_number: 100
+density: 100.000000
+size: 0.010000
+center: 0.400235
+score: 0.000000
+creation_date: 139
+last_update: 9986
+
+[uCluster]
+uCluster_number: 45
+feature_number: 1
+data_number: 99
+density: 100.000000
+size: 0.010000
+center: 0.439842
+score: 0.000000
+creation_date: 142
+last_update: 9877
+
+[uCluster]
+uCluster_number: 46
+feature_number: 1
+data_number: 31
+density: 100.000000
+size: 0.010000
+center: 0.054983
+score: 0.000000
+creation_date: 143
+last_update: 9247
+
+[uCluster]
+uCluster_number: 47
+feature_number: 1
+data_number: 32
+density: 100.000000
+size: 0.010000
+center: 0.016741
+score: 0.000000
+creation_date: 144
+last_update: 9718
+
+[uCluster]
+uCluster_number: 48
+feature_number: 1
+data_number: 34
+density: 100.000000
+size: 0.010000
+center: 0.035095
+score: 0.000000
+creation_date: 145
+last_update: 9696
+
+[uCluster]
+uCluster_number: 49
+feature_number: 1
+data_number: 28
+density: 100.000000
+size: 0.010000
+center: 0.069301
+score: 0.000000
+creation_date: 150
+last_update: 9353
+
+[uCluster]
+uCluster_number: 50
+feature_number: 1
+data_number: 27
+density: 100.000000
+size: 0.010000
+center: 0.075909
+score: 0.000000
+creation_date: 151
+last_update: 9644
+
+[uCluster]
+uCluster_number: 51
+feature_number: 1
+data_number: 114
+density: 100.000000
+size: 0.010000
+center: 0.503249
+score: 0.000000
+creation_date: 152
+last_update: 9805
+
+[uCluster]
+uCluster_number: 52
+feature_number: 1
+data_number: 59
+density: 100.000000
+size: 0.010000
+center: 0.587682
+score: 0.000000
+creation_date: 161
+last_update: 9987
+
+[uCluster]
+uCluster_number: 53
+feature_number: 1
+data_number: 107
+density: 100.000000
+size: 0.010000
+center: 0.447167
+score: 0.000000
+creation_date: 165
+last_update: 9954
+
+[uCluster]
+uCluster_number: 54
+feature_number: 1
+data_number: 41
+density: 100.000000
+size: 0.010000
+center: 0.634853
+score: 0.000000
+creation_date: 166
+last_update: 9656
+
+[uCluster]
+uCluster_number: 55
+feature_number: 1
+data_number: 22
+density: 100.000000
+size: 0.010000
+center: 0.677534
+score: 0.000000
+creation_date: 167
+last_update: 9738
+
+[uCluster]
+uCluster_number: 56
+feature_number: 1
+data_number: 22
+density: 100.000000
+size: 0.010000
+center: 0.653898
+score: 0.000000
+creation_date: 169
+last_update: 9617
+
+[uCluster]
+uCluster_number: 57
+feature_number: 1
+data_number: 83
+density: 100.000000
+size: 0.010000
+center: 0.529967
+score: 0.000000
+creation_date: 171
+last_update: 9933
+
+[uCluster]
+uCluster_number: 58
+feature_number: 1
+data_number: 24
+density: 100.000000
+size: 0.010000
+center: 0.046040
+score: 0.000000
+creation_date: 175
+last_update: 9720
+
+[uCluster]
+uCluster_number: 59
+feature_number: 1
+data_number: 25
+density: 100.000000
+size: 0.010000
+center: 0.648041
+score: 0.000000
+creation_date: 179
+last_update: 9737
+
+[uCluster]
+uCluster_number: 60
+feature_number: 1
+data_number: 39
+density: 100.000000
+size: 0.010000
+center: 0.618754
+score: 0.000000
+creation_date: 181
+last_update: 9742
+
+[uCluster]
+uCluster_number: 61
+feature_number: 1
+data_number: 47
+density: 100.000000
+size: 0.010000
+center: 0.604623
+score: 0.000000
+creation_date: 182
+last_update: 9804
+
+[uCluster]
+uCluster_number: 62
+feature_number: 1
+data_number: 102
+density: 100.000000
+size: 0.010000
+center: 0.427434
+score: 0.000000
+creation_date: 183
+last_update: 9990
+
+[uCluster]
+uCluster_number: 63
+feature_number: 1
+data_number: 114
+density: 100.000000
+size: 0.010000
+center: 0.496220
+score: 0.000000
+creation_date: 187
+last_update: 9953
+
+[uCluster]
+uCluster_number: 64
+feature_number: 1
+data_number: 18
+density: 100.000000
+size: 0.010000
+center: 0.737807
+score: 0.000000
+creation_date: 190
+last_update: 9800
+
+[uCluster]
+uCluster_number: 65
+feature_number: 1
+data_number: 278
+density: 100.000000
+size: 0.010000
+center: 0.343525
+score: 0.000000
+creation_date: 192
+last_update: 9865
+
+[uCluster]
+uCluster_number: 66
+feature_number: 1
+data_number: 40
+density: 100.000000
+size: 0.010000
+center: 0.626014
+score: 0.000000
+creation_date: 194
+last_update: 9602
+
+[uCluster]
+uCluster_number: 67
+feature_number: 1
+data_number: 44
+density: 100.000000
+size: 0.010000
+center: 0.613686
+score: 0.000000
+creation_date: 197
+last_update: 9742
+
+[uCluster]
+uCluster_number: 68
+feature_number: 1
+data_number: 255
+density: 100.000000
+size: 0.010000
+center: 0.232020
+score: 0.000000
+creation_date: 200
+last_update: 9976
+
+[uCluster]
+uCluster_number: 69
+feature_number: 1
+data_number: 33
+density: 100.000000
+size: 0.010000
+center: 0.003540
+score: 0.000000
+creation_date: 205
+last_update: 9673
+
+[uCluster]
+uCluster_number: 70
+feature_number: 1
+data_number: 124
+density: 100.000000
+size: 0.010000
+center: 0.484090
+score: 0.000000
+creation_date: 210
+last_update: 9989
+
+[uCluster]
+uCluster_number: 71
+feature_number: 1
+data_number: 247
+density: 100.000000
+size: 0.010000
+center: 0.263597
+score: 0.000000
+creation_date: 211
+last_update: 9886
+
+[uCluster]
+uCluster_number: 72
+feature_number: 1
+data_number: 21
+density: 100.000000
+size: 0.010000
+center: 0.711062
+score: 0.000000
+creation_date: 221
+last_update: 9613
+
+[uCluster]
+uCluster_number: 73
+feature_number: 1
+data_number: 22
+density: 100.000000
+size: 0.010000
+center: 0.665044
+score: 0.000000
+creation_date: 222
+last_update: 9937
+
+[uCluster]
+uCluster_number: 74
+feature_number: 1
+data_number: 302
+density: 100.000000
+size: 0.010000
+center: 0.330257
+score: 0.000000
+creation_date: 228
+last_update: 9998
+
+[uCluster]
+uCluster_number: 75
+feature_number: 1
+data_number: 260
+density: 100.000000
+size: 0.010000
+center: 0.139021
+score: 0.000000
+creation_date: 250
+last_update: 9981
+
+[uCluster]
+uCluster_number: 76
+feature_number: 1
+data_number: 237
+density: 100.000000
+size: 0.010000
+center: 0.174733
+score: 0.000000
+creation_date: 258
+last_update: 9855
+
+[uCluster]
+uCluster_number: 77
+feature_number: 1
+data_number: 294
+density: 100.000000
+size: 0.010000
+center: 0.376052
+score: 0.000000
+creation_date: 262
+last_update: 9913
+
+[uCluster]
+uCluster_number: 78
+feature_number: 1
+data_number: 260
+density: 100.000000
+size: 0.010000
+center: 0.193742
+score: 0.000000
+creation_date: 302
+last_update: 9972
+
+[uCluster]
+uCluster_number: 79
+feature_number: 1
+data_number: 150
+density: 100.000000
+size: 0.010000
+center: 0.394316
+score: 0.000000
+creation_date: 345
+last_update: 9994
+
+[uCluster]
+uCluster_number: 80
+feature_number: 1
+data_number: 262
+density: 100.000000
+size: 0.010000
+center: 0.238748
+score: 0.000000
+creation_date: 376
+last_update: 9958
+
+[uCluster]
+uCluster_number: 81
+feature_number: 1
+data_number: 42
+density: 100.000000
+size: 0.010000
+center: 0.010411
+score: 0.000000
+creation_date: 401
+last_update: 9718
+
+[uCluster]
+uCluster_number: 82
+feature_number: 1
+data_number: 33
+density: 100.000000
+size: 0.010000
+center: 0.125840
+score: 0.000000
+creation_date: 418
+last_update: 9356
+
+[uCluster]
+uCluster_number: 83
+feature_number: 1
+data_number: 44
+density: 100.000000
+size: 0.010000
+center: 0.114097
+score: 0.000000
+creation_date: 426
+last_update: 9716
+
+[uCluster]
+uCluster_number: 84
+feature_number: 1
+data_number: 34
+density: 100.000000
+size: 0.010000
+center: 0.089322
+score: 0.000000
+creation_date: 427
+last_update: 9689
+
+[uCluster]
+uCluster_number: 85
+feature_number: 1
+data_number: 65
+density: 100.000000
+size: 0.010000
+center: 0.568287
+score: 0.000000
+creation_date: 445
+last_update: 9740
+
+[uCluster]
+uCluster_number: 86
+feature_number: 1
+data_number: 44
+density: 100.000000
+size: 0.010000
+center: 0.558854
+score: 0.000000
+creation_date: 548
+last_update: 9273
+
+[uCluster]
+uCluster_number: 87
+feature_number: 1
+data_number: 20
+density: 100.000000
+size: 0.010000
+center: 0.693099
+score: 0.000000
+creation_date: 553
+last_update: 9732
+
+[uCluster]
+uCluster_number: 88
+feature_number: 1
+data_number: 10
+density: 100.000000
+size: 0.010000
+center: 0.802595
+score: 0.000000
+creation_date: 554
+last_update: 9939
+
+[uCluster]
+uCluster_number: 89
+feature_number: 1
+data_number: 19
+density: 100.000000
+size: 0.010000
+center: 0.700149
+score: 0.000000
+creation_date: 555
+last_update: 9624
+
+[uCluster]
+uCluster_number: 90
+feature_number: 1
+data_number: 7
+density: 100.000000
+size: 0.010000
+center: 0.797187
+score: 0.000000
+creation_date: 585
+last_update: 7837
+
+[uCluster]
+uCluster_number: 91
+feature_number: 1
+data_number: 27
+density: 100.000000
+size: 0.010000
+center: 0.105477
+score: 0.000000
+creation_date: 633
+last_update: 9708
+
+[uCluster]
+uCluster_number: 92
+feature_number: 1
+data_number: 23
+density: 100.000000
+size: 0.010000
+center: 0.062799
+score: 0.000000
+creation_date: 635
+last_update: 9355
+
+[uCluster]
+uCluster_number: 93
+feature_number: 1
+data_number: 37
+density: 100.000000
+size: 0.010000
+center: 0.098131
+score: 0.000000
+creation_date: 652
+last_update: 9689
+
+[uCluster]
+uCluster_number: 94
+feature_number: 1
+data_number: 47
+density: 100.000000
+size: 0.010000
+center: 0.595624
+score: 0.000000
+creation_date: 836
+last_update: 9803
+
+[uCluster]
+uCluster_number: 95
+feature_number: 1
+data_number: 26
+density: 100.000000
+size: 0.010000
+center: 0.024932
+score: 0.000000
+creation_date: 978
+last_update: 9700
+
+[uCluster]
+uCluster_number: 96
+feature_number: 1
+data_number: 105
+density: 100.000000
+size: 0.010000
+center: 0.472201
+score: 0.000000
+creation_date: 982
+last_update: 9934
+
+[uCluster]
+uCluster_number: 97
+feature_number: 1
+data_number: 87
+density: 100.000000
+size: 0.010000
+center: 0.434048
+score: 0.000000
+creation_date: 1000
+last_update: 9902
+
+[uCluster]
+uCluster_number: 98
+feature_number: 1
+data_number: 22
+density: 100.000000
+size: 0.010000
+center: 0.686467
+score: 0.000000
+creation_date: 1061
+last_update: 9741
+
+[uCluster]
+uCluster_number: 99
+feature_number: 1
+data_number: 14
+density: 100.000000
+size: 0.010000
+center: 0.756295
+score: 0.000000
+creation_date: 1065
+last_update: 9795
+
+[uCluster]
+uCluster_number: 100
+feature_number: 1
+data_number: 11
+density: 100.000000
+size: 0.010000
+center: 0.764985
+score: 0.000000
+creation_date: 1160
+last_update: 9945
+
+[uCluster]
+uCluster_number: 101
+feature_number: 1
+data_number: 18
+density: 100.000000
+size: 0.010000
+center: 0.727205
+score: 0.000000
+creation_date: 1165
+last_update: 9727
+
+[uCluster]
+uCluster_number: 102
+feature_number: 1
+data_number: 15
+density: 100.000000
+size: 0.010000
+center: 0.743135
+score: 0.000000
+creation_date: 1167
+last_update: 9950
+
+[uCluster]
+uCluster_number: 103
+feature_number: 1
+data_number: 9
+density: 100.000000
+size: 0.010000
+center: 0.777203
+score: 0.000000
+creation_date: 1384
+last_update: 9942
+
+[uCluster]
+uCluster_number: 104
+feature_number: 1
+data_number: 23
+density: 100.000000
+size: 0.010000
+center: 0.717297
+score: 0.000000
+creation_date: 1388
+last_update: 9082
+
+[uCluster]
+uCluster_number: 105
+feature_number: 1
+data_number: 3
+density: 100.000000
+size: 0.010000
+center: 0.832339
+score: 0.000000
+creation_date: 1392
+last_update: 9593
+
+[uCluster]
+uCluster_number: 106
+feature_number: 1
+data_number: 3
+density: 100.000000
+size: 0.010000
+center: 0.812975
+score: 0.000000
+creation_date: 1395
+last_update: 6084
+
+[uCluster]
+uCluster_number: 107
+feature_number: 1
+data_number: 32
+density: 100.000000
+size: 0.010000
+center: 0.640840
+score: 0.000000
+creation_date: 1728
+last_update: 9656
+
+[uCluster]
+uCluster_number: 108
+feature_number: 1
+data_number: 12
+density: 100.000000
+size: 0.010000
+center: 0.789837
+score: 0.000000
+creation_date: 1731
+last_update: 9589
+
+[uCluster]
+uCluster_number: 109
+feature_number: 1
+data_number: 13
+density: 100.000000
+size: 0.010000
+center: 0.705899
+score: 0.000000
+creation_date: 1734
+last_update: 9613
+
+[uCluster]
+uCluster_number: 110
+feature_number: 1
+data_number: 39
+density: 100.000000
+size: 0.010000
+center: 0.581178
+score: 0.000000
+creation_date: 1739
+last_update: 9537
+
+[uCluster]
+uCluster_number: 111
+feature_number: 1
+data_number: 53
+density: 100.000000
+size: 0.010000
+center: 0.550700
+score: 0.000000
+creation_date: 1799
+last_update: 9873
+
+[uCluster]
+uCluster_number: 112
+feature_number: 1
+data_number: 27
+density: 100.000000
+size: 0.010000
+center: 0.082129
+score: 0.000000
+creation_date: 1907
+last_update: 9402
+
+[uCluster]
+uCluster_number: 113
+feature_number: 1
+data_number: 2
+density: 100.000000
+size: 0.010000
+center: 0.841798
+score: 0.000000
+creation_date: 2517
+last_update: 9221
+
+[uCluster]
+uCluster_number: 114
+feature_number: 1
+data_number: 4
+density: 100.000000
+size: 0.010000
+center: 0.771473
+score: 0.000000
+creation_date: 3072
+last_update: 6974
+
+[uCluster]
+uCluster_number: 115
+feature_number: 1
+data_number: 19
+density: 100.000000
+size: 0.010000
+center: 0.670380
+score: 0.000000
+creation_date: 3125
+last_update: 9937
+
+[uCluster]
+uCluster_number: 116
+feature_number: 1
+data_number: 92
+density: 100.000000
+size: 0.010000
+center: 0.461460
+score: 0.000000
+creation_date: 3400
+last_update: 9988
+
+[uCluster]
+uCluster_number: 117
+feature_number: 1
+data_number: 22
+density: 100.000000
+size: 0.010000
+center: 0.120576
+score: 0.000000
+creation_date: 3626
+last_update: 9716
+
+[uCluster]
+uCluster_number: 118
+feature_number: 1
+data_number: 4
+density: 100.000000
+size: 0.010000
+center: 0.853250
+score: 0.000000
+creation_date: 3652
+last_update: 9949
+
+[uCluster]
+uCluster_number: 119
+feature_number: 1
+data_number: 6
+density: 100.000000
+size: 0.010000
+center: 0.807655
+score: 0.000000
+creation_date: 4349
+last_update: 9939
+
+[uCluster]
+uCluster_number: 120
+feature_number: 1
+data_number: 2
+density: 100.000000
+size: 0.010000
+center: 0.948863
+score: 0.000000
+creation_date: 4977
+last_update: 4979
+
+[uCluster]
+uCluster_number: 121
+feature_number: 1
+data_number: 5
+density: 100.000000
+size: 0.010000
+center: 0.826582
+score: 0.000000
+creation_date: 5186
+last_update: 9938
+
+[uCluster]
+uCluster_number: 122
+feature_number: 1
+data_number: 10
+density: 100.000000
+size: 0.010000
+center: 0.659358
+score: 0.000000
+creation_date: 5543
+last_update: 9692
+
+[uCluster]
+uCluster_number: 123
+feature_number: 1
+data_number: 2
+density: 100.000000
+size: 0.010000
+center: 0.960179
+score: 0.000000
+creation_date: 6081
+last_update: 9084
+
+[uCluster]
+uCluster_number: 124
+feature_number: 1
+data_number: 3
+density: 100.000000
+size: 0.010000
+center: 0.991165
+score: 0.000000
+creation_date: 6083
+last_update: 9591
+
+[uCluster]
+uCluster_number: 125
+feature_number: 1
+data_number: 3
+density: 100.000000
+size: 0.010000
+center: 0.877859
+score: 0.000000
+creation_date: 6715
+last_update: 9948
+
+[uCluster]
+uCluster_number: 126
+feature_number: 1
+data_number: 2
+density: 100.000000
+size: 0.010000
+center: 1.000000
+score: 0.000000
+creation_date: 6716
+last_update: 6716
+
+[uCluster]
+uCluster_number: 127
+feature_number: 1
+data_number: 4
+density: 100.000000
+size: 0.010000
+center: 0.890717
+score: 0.000000
+creation_date: 6925
+last_update: 8846
+
+[uCluster]
+uCluster_number: 128
+feature_number: 1
+data_number: 3
+density: 100.000000
+size: 0.010000
+center: 0.819332
+score: 0.000000
+creation_date: 6926
+last_update: 9938
+
+[uCluster]
+uCluster_number: 129
+feature_number: 1
+data_number: 2
+density: 100.000000
+size: 0.010000
+center: 0.865985
+score: 0.000000
+creation_date: 6936
+last_update: 9590
+
+[uCluster]
+uCluster_number: 130
+feature_number: 1
+data_number: 6
+density: 100.000000
+size: 0.010000
+center: 0.749932
+score: 0.000000
+creation_date: 6971
+last_update: 9801
+
+[uCluster]
+uCluster_number: 131
+feature_number: 1
+data_number: 7
+density: 100.000000
+size: 0.010000
+center: 0.030002
+score: 0.000000
+creation_date: 7231
+last_update: 9642
+
+[uCluster]
+uCluster_number: 132
+feature_number: 1
+data_number: 2
+density: 100.000000
+size: 0.010000
+center: 0.918768
+score: 0.000000
+creation_date: 8847
+last_update: 9592
+
+[uCluster]
+uCluster_number: 133
+feature_number: 1
+data_number: 2
+density: 100.000000
+size: 0.010000
+center: 0.985758
+score: 0.000000
+creation_date: 8848
+last_update: 9941
+
+[uCluster]
+uCluster_number: 134
+feature_number: 1
+data_number: 2
+density: 100.000000
+size: 0.010000
+center: 0.040955
+score: 0.000000
+creation_date: 9424
+last_update: 9631
+
+[uCluster]
+uCluster_number: 135
+feature_number: 1
+data_number: 2
+density: 100.000000
+size: 0.010000
+center: 0.882949
+score: 0.000000
+creation_date: 9586
+last_update: 9948
+
+[uCluster]
+uCluster_number: 136
+feature_number: 1
+data_number: 2
+density: 100.000000
+size: 0.010000
+center: 0.937046
+score: 0.000000
+creation_date: 9587
+last_update: 9587
+
+[uCluster]
+uCluster_number: 137
+feature_number: 1
+data_number: 2
+density: 100.000000
+size: 0.010000
+center: 0.906077
+score: 0.000000
+creation_date: 9588
+last_update: 9588
+
+[uCluster]
+uCluster_number: 138
+feature_number: 1
+data_number: 2
+density: 100.000000
+size: 0.010000
+center: 0.782560
+score: 0.000000
+creation_date: 9597
+last_update: 9942
+
+[uCluster]
+uCluster_number: 139
+feature_number: 1
+data_number: 2
+density: 100.000000
+size: 0.010000
+center: 0.848116
+score: 0.000000
+creation_date: 9943
+last_update: 9949
+
+[uCluster]
+uCluster_number: 140
+feature_number: 1
+data_number: 2
+density: 100.000000
+size: 0.010000
+center: 0.980092
+score: 0.000000
+creation_date: 9947
+last_update: 9947
