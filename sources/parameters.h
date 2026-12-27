@@ -58,7 +58,7 @@ It is here that you can input your own data set to set DyD2
 #define FEATUREROW 1 //Dataset column selection
 
 #define LABELNUMBERDYD2 11 //Number of columns in the label file
-#define LABELSKIPPINGLINE 3  //Number of line to skip when reading the label file (in case of headers in the file)
+#define LABELSKIPPINGLINE 2  //Number of line to skip when reading the label file (in case of headers in the file)
 #define LABELROW 0 //Row of the true class information in the label file
 #define FAULTVALUE 5 //Label considered as fault in the label file
 
