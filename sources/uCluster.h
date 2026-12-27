@@ -12,8 +12,6 @@ https://hal.laas.fr/hal-03609573v2
 #define DETECTION_HCE_H
 
 
-#include <stdio.h>
-#include <stdlib.h>
 #include <stdbool.h> 
 
 #include "math_HCE.h"
@@ -151,9 +149,9 @@ void initMap(struct map* M);
 * Input:
 *	M: type = pointer to map, initialized map
 *	uCl: type = uCluster, initialized uCluster
-* Output: None
+* Output: type = bool, false if the map is full. In that case the map is not modified
 */
-void addMap(struct map* M, struct uCluster uCl);
+bool addMap(struct map* M, struct uCluster uCl);
 
 
 /*

@@ -2,7 +2,6 @@
 
 
 #include <math.h>
-#include <stdio.h>
 
 
 
@@ -19,25 +18,16 @@ float absolute(float value)
 float power(float data, int exponent)
 {
 	float result = 1.0;
+
 	if (exponent < 0)
 	{
-		printf("\n\nWARNING in pow function: negative exponent given\n\n");
-		return 0.0;
+		return 1.0f / power(data, -exponent);
 	}
-	else if (exponent == 0)
+	for (int i = 0; i < exponent; i++)
 	{
-		printf("\n\nreturn 1 %i\n\n", exponent);
-		return 1.0;
-	}
-	else
-	{
-		for (int i = 0; i < exponent; i++)
-		{
-			result *= data;
-		}
+		result *= data;
 	}
 	return result;
-
 }
 
 float sqroot(float data)

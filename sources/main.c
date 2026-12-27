@@ -1,8 +1,8 @@
 
 #include <stdbool.h>
+#include <stdio.h>
 #include "parameters.h"
-#include "DyD2.h"
-#include "inout.h"
+#include "experiment.h"
 
 
 void runDyD2()

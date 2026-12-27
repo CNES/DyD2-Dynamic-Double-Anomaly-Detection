@@ -53,10 +53,8 @@ void updateUCluster(struct uCluster* uCl, struct sample S)
 
 	if (!sameFeatureNumber(*uCl, S))
 	{
-		printf("\nWARNING IN UPDATEUCLUSTERS: uCl features numbers (%i) different from data point feature numbers (%i)", uCl->featureNumber, S.featureNumber);
-		exit(1);
+		return;
 	}
-	
 	for (int i = 0; i < uCl->featureNumber; i++)
 	{
 		uCl->center[i] = (S.features[i] + (uCl->dataNumber * uCl->center[i])) / (1 + uCl->dataNumber);
@@ -105,16 +103,7 @@ float reachable(struct uCluster uCl, struct sample S)
 
 bool sameFeatureNumber(struct uCluster uCl, struct sample S)
 {
-	if (uCl.featureNumber == S.featureNumber)
-	{
-		return true;
-	}
-	else
-	{
-		printf("\n!!! WARNING: uCluster and sample don't have same number of features !!!");
-		printf("\nuCluster has %i features; sample has %i features\n", uCl.featureNumber, S.featureNumber);
-		return false;
-	}
+	return uCl.featureNumber == S.featureNumber;
 }
 
 //map functions
@@ -125,16 +114,15 @@ void initMap(struct map* M)
 	M->trainMinMax[1] = 1;
 }
 
-void addMap(struct map* M, struct uCluster uCl)
+bool addMap(struct map* M, struct uCluster uCl)
 {
-	
 	if (M->uClNumber >= MAXUCLUSTERS)
 	{
-		printf("\nWARNING in addMap: the map is full (%i uClusters), the new uCluster is ignored\n", MAXUCLUSTERS);
-		return;
+		return false;
 	}
 	M->uCl[M->uClNumber] = uCl;
 	M->uClNumber += 1;
+	return true;
 }
 
 bool isReachable(struct map M, struct sample S)

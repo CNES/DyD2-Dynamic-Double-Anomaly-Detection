@@ -18,15 +18,16 @@ endif
 
 default : DyD2
 
-DyD2 : main.o DyD2.o uCluster.o math_HCE.o utility.o inout.o
-	gcc $(CFLAGS) main.o DyD2.o uCluster.o math_HCE.o utility.o inout.o -o DyD2 -lm
+DyD2 : main.o DyD2.o uCluster.o math_HCE.o utility.o inout.o experiment.o
+	gcc $(CFLAGS) main.o DyD2.o uCluster.o math_HCE.o utility.o inout.o experiment.o -o DyD2 -lm
 
 
 %.o : sources/%.c 
 	gcc $(CFLAGS) -c $<
 
-main.o : sources/parameters.h sources/DyD2.h sources/inout.h
-DyD2.o : sources/DyD2.h sources/parameters.h sources/uCluster.h sources/inout.h
+main.o : sources/parameters.h sources/experiment.h sources/DyD2.h
+experiment.o : sources/experiment.h sources/DyD2.h sources/parameters.h sources/uCluster.h sources/inout.h
+DyD2.o : sources/DyD2.h sources/parameters.h sources/uCluster.h
 uCluster.o : sources/uCluster.h sources/math_HCE.h
 math_HCE.o : sources/math_HCE.h sources/utility.h
 utility.o : sources/utility.h sources/parameters.h
