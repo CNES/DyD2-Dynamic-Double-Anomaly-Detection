@@ -106,61 +106,53 @@ float strdDev(float data[], int size)
 	return sqroot(variance(data, size));
 }
 
+//Sum of the standardised values raised to a power. Shared by skewness and kurtosis. deviation must not be 0
+static float standardisedSum(float data[], int size, float deviation, int exponent)
+{
+	float result = 0;
+	float dataMean = mean(data, size);
+
+	for (int i = 0; i < size; i++)
+	{
+		result += power((data[i] - dataMean) / deviation, exponent);
+	}
+	return result;
+}
+
 float skewness(float data[], int size)
 {
-	float result, dataMean, dataVariance, firstHalf, sumResult, secondHalf;
+	float deviation, factor;
 
-	sumResult = 0;
-	dataMean = mean(data, size);
-	dataVariance = variance(data, size);
-	firstHalf = (power(size, 2)) / ((size - 1.0) * (size - 2.0));
-	for (int i = 0; i < size; i++)
+	if (size < 3)
 	{
-		sumResult += power(data[i] - dataMean, 3);
+		return 0;
 	}
-	secondHalf = sumResult / (size * power(dataVariance, 1.5));
-	result = firstHalf * secondHalf;
-
-	return result;
-}
-
-/*
-* https://www.educba.com/kurtosis-formula/
-* NOT WORKING
-float kurtosis(float data[],int size)
-{
-	float result, dataMean, numerator=0, denominator=0;
-	dataMean = mean(data, size);
-
-	for (int i = 0; i < size; i++)
+	deviation = strdDev(data, size);
+	if (deviation == 0)
 	{
-		numerator += power(data[i] - dataMean, 4);
-		denominator += power(data[i] - dataMean, 2);
+		return 0;
 	}
-	denominator = power(denominator, 2);
-	result = (size * numerator) / denominator;
-	return result;
+	factor = size / ((size - 1.0f) * (size - 2.0f));
+	return factor * standardisedSum(data, size, deviation, 3);
 }
-*/
 
 float kurtosis(float data[], int size)
 {
-	float result, dataMean, deviation, firstHalf, sum = 0, secondHalf;
+	float deviation, firstHalf, secondHalf;
 
-	dataMean = mean(data, size);
-	deviation = strdDev(data, size);
-
-	for (int i = 0; i < size; i++)
+	if (size < 4)
 	{
-		sum += power((data[i] - dataMean) / deviation, 4);
+		return 0;
 	}
-
-	firstHalf = (size * (size + 1.0)) / ((size - 1.0) * (size - 2.0) * (size - 3.0));
-	firstHalf *= sum;
-	secondHalf = (3 * power(size - 1.0, 2)) / ((size - 2.0) * (size - 3.0));
-	result = firstHalf - secondHalf;
-
-	return result;
+	deviation = strdDev(data, size);
+	if (deviation == 0)
+	{
+		return 0;
+	}
+	firstHalf = (size * (size + 1.0f)) / ((size - 1.0f) * (size - 2.0f) * (size - 3.0f));
+	firstHalf *= standardisedSum(data, size, deviation, 4);
+	secondHalf = (3 * power(size - 1.0f, 2)) / ((size - 2.0f) * (size - 3.0f));
+	return firstHalf - secondHalf;
 }
 
 

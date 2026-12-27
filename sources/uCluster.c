@@ -74,8 +74,8 @@ void initUCluster(struct uCluster* uCl, struct sample S, float size[])
 
 void setUClusterDensity(struct uCluster* uCl, int newDataNumber, float lastUpdateDate)
 {
-	//uCl->density = density(uCl->dataNumber, uCl->featureNumber, uCl->size);
 	uCl->dataNumber = newDataNumber;
+	uCl->density = density(uCl->dataNumber, uCl->featureNumber, uCl->size);
 	if (lastUpdateDate > uCl->lastUpdate)
 	{
 		uCl->lastUpdate = lastUpdateDate;
@@ -123,6 +123,7 @@ float distance(struct uCluster uCl, struct sample S)
 float reachable(struct uCluster uCl, struct sample S)
 {
 	float distance = 0.0;
+	float featureDistance;
 
 	if (!sameFeatureNumber(uCl, S))
 	{
@@ -130,13 +131,14 @@ float reachable(struct uCluster uCl, struct sample S)
 	}
 	for (int i = 0; i < uCl.featureNumber; i++)
 	{
-		distance = manhattan(uCl.center[i], S.features[i]);
+		featureDistance = manhattan(uCl.center[i], S.features[i]);
 
 		//If only one feature of data point is not inside the hyperbox of uCluster, then S is outside uCl
-		if (distance >= uCl.size[i]/2.0)
+		if (featureDistance >= uCl.size[i]/2.0)
 		{
 			return -1.0;
 		}
+		distance += featureDistance;
 	}
 	return distance;
 }
@@ -174,16 +176,13 @@ void updateUClListMinMax(struct map* M, float minMaxValues[2])
 void addMap(struct map* M, struct uCluster uCl)
 {
 	
+	if (M->uClNumber >= MAXUCLUSTERS)
+	{
+		printf("\nWARNING in addMap: the map is full (%i uClusters), the new uCluster is ignored\n", MAXUCLUSTERS);
+		return;
+	}
+	M->uCl[M->uClNumber] = uCl;
 	M->uClNumber += 1;
-	if (M->uClNumber > MAXUCLUSTERS)
-	{
-		printf("\nWARNING in addMap: Max number of uCluster allowed in a list (%i) is higher than required number of uCluster in the list %i\n", MAXUCLUSTERS, M->uClNumber);
-	}
-	else
-	{
-		M->uCl[M->uClNumber - 1] = uCl;
-	}
-	
 }
 
 void printMap(struct map M)
