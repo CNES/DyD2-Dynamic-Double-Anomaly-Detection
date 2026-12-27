@@ -20,14 +20,39 @@ https://escies.org/download/webDocumentFile?id=63064
 For now only these data sets are available but other coming from computer simulations will be added.
 
 
-To test the algorithm, refer to the paramters.h file where it is possible to interact with DyD². 
-Note that a build is needed to take the modifications into consideration. 
-A makefile is available to run with custom parameters. 
-For Linuw users: simply run *make* in the terminal.
+### Build and run
+
+A C compiler is needed.
+For Linux users: simply run *make* in the terminal.
 For Windows users, you have to download a version of GCC (see: https://dev.to/gamegods3/how-to-install-gcc-in-windows-10-the-easier-way-422j).
 Then, run *mingw32-make* in the terminal.
 
-When launching vanilla DyD².exe, it is doing a run on the data sets, giving the confusion matrix.
+    ./DyD2                                # heavy ion data sets, with the default settings
+    ./DyD2 --scenario 3                   # another group of data sets (see ./DyD2 --help)
+    ./DyD2 --config config/heavy_ion.conf # other settings
+    ./DyD2 --train normal.txt --test signal.txt --labels labels.txt   # your own data
+
+The confusion matrix is printed in the terminal. The logs and the detection maps are written in the *DyD2_logs* folder, or in the one given with *--output*.
+
+### Settings
+
+The settings are read from a text file, no build is needed. They are all described in *config/simulation.conf*, which contains the default values.
+Only the array sizes (maximum window length, maximum number of µ-clusters...) are set at build time, in *sources/parameters.h*.
+
+### File format
+
+- Data file: 2 header lines, then one "date,value" line per observation. An empty or *nan* value is ignored by the detector, with a warning.
+- Label file: 2 header lines, then one line per observation with 11 columns. The first one is the class, 5 being a fault.
+
+### Use the detector in your own program
+
+The detector never reads a file nor prints anything. It is made of *DyD2*, *config*, *uCluster*, *math_HCE* and *utility* in the *sources* folder.
+Train the maps with *training()*, prepare a detector with *dyd2Init()*, then give it each observation with *dyd2Step()*. See *sources/DyD2.h*.
+
+### Tests
+
+Run *make -j test* on Linux. The detections are compared to reference files (*tests/reference*), one observation at a time.
+*make -j sanitize* runs the same tests with memory checks.
 
 
 -------------------------------------------------------------------------------------------------------------------

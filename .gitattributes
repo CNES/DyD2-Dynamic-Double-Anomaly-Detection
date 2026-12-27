@@ -1,0 +1,2 @@
+# Generated files: hidden by default in the diffs
+tests/reference/*.txt linguist-generated -diff

@@ -1,11 +1,23 @@
 #
 # This is the MakeFile for Dynamic Double Anomaly Detection (DyD2) program.
 #
-#  -g    adds debugging information to the executable file
-#  -Wall turns on most, but not all, compiler warnings
+#  make           build the program
+#  make test      build and run all the tests (add -j to run them in parallel)
+#  make sanitize  same as make test, with memory and undefined behaviour checks
+#  make clean     delete the built files
 
-# The C compiler is gcc
-CFLAGS  = -g -Wall
+CC = gcc
+CFLAGS = -std=c11 -O2 -g -Wall -Wextra -Wshadow
+SANITIZE = -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
+
+# The detector (first line) can be embedded without the rest
+OBJECTS = DyD2.o config.o uCluster.o math_HCE.o utility.o \
+          inout.o experiment.o
+LIBSOURCES = $(OBJECTS:%.o=sources/%.c)
+HEADERS = $(wildcard sources/*.h)
+
+REFERENCES = heavy_ion_default heavy_ion_tuned destructive small dynamic_destructive dynamic_small
+TESTFOLDER = tests/output
 
 # File deletion command: make falls back to cmd.exe (no rm) when no sh is found, e.g. when run from PowerShell.
 # cmd's echo keeps the quotes, sh's echo removes them.
@@ -18,20 +30,32 @@ endif
 
 default : DyD2
 
-DyD2 : main.o DyD2.o uCluster.o math_HCE.o utility.o inout.o
-	gcc $(CFLAGS) main.o DyD2.o uCluster.o math_HCE.o utility.o inout.o -o DyD2
+DyD2 : main.o $(OBJECTS)
+	$(CC) $(CFLAGS) main.o $(OBJECTS) -o DyD2 -lm
+
+%.o : sources/%.c $(HEADERS)
+	$(CC) $(CFLAGS) -c $<
 
 
-%.o : sources/%.c 
-	gcc $(CFLAGS) -c $<
+# The tests need a Unix shell. They must be run from the root of the repository
+test : unit.test $(REFERENCES:%=%.reference)
 
-main.o : sources/parameters.h sources/DyD2.h sources/inout.h
-DyD2.o : sources/DyD2.h sources/parameters.h sources/uCluster.h sources/inout.h
-uCluster.o : sources/uCluster.h sources/math_HCE.h
-math_HCE.o : sources/math_HCE.h sources/utility.h
-utility.o : sources/utility.h sources/parameters.h
-inout.o : sources/inout.h sources/parameters.h sources/uCluster.h
+sanitize :
+	$(MAKE) test TESTFOLDER=tests/output/sanitize CFLAGS="$(CFLAGS) $(SANITIZE)"
+
+unit.test : $(TESTFOLDER)/test_unit
+	$(TESTFOLDER)/test_unit $(TESTFOLDER)
+
+%.reference : $(TESTFOLDER)/test_reference
+	$(TESTFOLDER)/test_reference $* $(TESTFOLDER)
+
+$(TESTFOLDER)/% : tests/%.c tests/test.h $(LIBSOURCES) $(HEADERS)
+	mkdir -p $(TESTFOLDER)
+	$(CC) $(CFLAGS) -Isources $< $(LIBSOURCES) -o $@ -lm
+
+.PRECIOUS : $(TESTFOLDER)/%
+.PHONY : default test sanitize clean unit.test
 
 # To start over from scratch, type 'make clean'.
-clean: 
+clean:
 	$(RM) *.o DyD2 DyD2.exe

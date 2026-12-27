@@ -1,0 +1,4 @@
+*.o
+/DyD2
+/DyD2.exe
+/tests/output/

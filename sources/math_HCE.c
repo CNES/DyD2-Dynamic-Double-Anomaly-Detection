@@ -1,75 +1,40 @@
 #include "math_HCE.h"
 
-
-#include <stdio.h>
-
+#include <math.h>
 
 
 float absolute(float value)
 {
-	float result = value;
-	if (value < 0)
-	{
-		result = -value;
-	}
-	return result;
+	return value < 0 ? -value : value;
 }
 
 float power(float data, int exponent)
 {
 	float result = 1.0;
+
 	if (exponent < 0)
 	{
-		printf("\n\nWARNING in pow function: negative exponent given\n\n");
-		return 0.0;
+		return 1.0f / power(data, -exponent);
 	}
-	else if (exponent == 0)
+	for (int i = 0; i < exponent; i++)
 	{
-		printf("\n\nreturn 1 %i\n\n", exponent);
-		return 1.0;
-	}
-	else
-	{
-		for (int i = 0; i < exponent; i++)
-		{
-			result *= data;
-		}
+		result *= data;
 	}
 	return result;
-
 }
 
 float sqroot(float data)
 {
-	float result, temp;
-	result = data / 2.0;
-	temp = 0;
-	if (data < 0)
-	{
-		printf("\n\nWARNING in sqrt function: negative data given\n\n");
-	}
-	else
-	{
-		while (result != temp)
-		{
-			temp = result;
-			result = (data / temp + temp) / 2.0;
-		}
-	}
-	return result;
+	return sqrtf(data);
 }
-
 
 
 float manhattan(float x1, float x2)
 {
-	float distance;
-
-	distance = x2 - x1;
-	return absolute(distance);
+	return absolute(x2 - x1);
 }
 
-float density(int dataNumber, int featureNumber, float size[])
+float density(int dataNumber, int featureNumber, const float size[])
 {
 	float volume = 1;
 	float density;
@@ -79,29 +44,25 @@ float density(int dataNumber, int featureNumber, float size[])
 	}
 
 	density = dataNumber / volume;
-	if (density < 0.0000001)
+	if (density < 0.0000001f)
 	{
-		density = 0.0000001;
+		density = 0.0000001f;
 	}
 	return density;
 }
 
 
-
-
-float mean(float data[], int size)
+float mean(const float data[], int size)
 {
 	float result = 0;
 	for (int i = 0; i < size; i++)
 	{
 		result += data[i];
 	}
-
-	result = result / size;
-	return result;
+	return result / size;
 }
 
-float variance(float data[], int size)
+float variance(const float data[], int size)
 {
 	float result = 0;
 	float dataMean;
@@ -111,77 +72,68 @@ float variance(float data[], int size)
 	{
 		result += power((data[i] - dataMean), 2);
 	}
-	result = result / (size - 1.0);
-	return result;
+	return result / (size - 1);
 }
 
-float strdDev(float data[], int size)
+float strdDev(const float data[], int size)
 {
 	return sqroot(variance(data, size));
 }
 
-float skewness(float data[], int size)
+//Sum of the standardised values raised to a power. Shared by skewness and kurtosis. deviation must not be 0
+static float standardisedSum(const float data[], int size, float deviation, int exponent)
 {
-	float result, dataMean, dataVariance, firstHalf, sumResult, secondHalf;
-
-	sumResult = 0;
-	dataMean = mean(data, size);
-	dataVariance = variance(data, size);
-	firstHalf = (power(size, 2)) / ((size - 1.0) * (size - 2.0));
-	for (int i = 0; i < size; i++)
-	{
-		sumResult += power(data[i] - dataMean, 3);
-	}
-	secondHalf = sumResult / (size * power(dataVariance, 1.5));
-	result = firstHalf * secondHalf;
-
-	return result;
-}
-
-/*
-* https://www.educba.com/kurtosis-formula/
-* NOT WORKING
-float kurtosis(float data[],int size)
-{
-	float result, dataMean, numerator=0, denominator=0;
-	dataMean = mean(data, size);
-
-	for (int i = 0; i < size; i++)
-	{
-		numerator += power(data[i] - dataMean, 4);
-		denominator += power(data[i] - dataMean, 2);
-	}
-	denominator = power(denominator, 2);
-	result = (size * numerator) / denominator;
-	return result;
-}
-*/
-
-float kurtosis(float data[], int size)
-{
-	float result, dataMean, deviation, firstHalf, sum = 0, secondHalf;
-
-	dataMean = mean(data, size);
-	deviation = strdDev(data, size);
-
-	for (int i = 0; i < size; i++)
-	{
-		sum += power((data[i] - dataMean) / deviation, 4);
-	}
-
-	firstHalf = (size * (size + 1.0)) / ((size - 1.0) * (size - 2.0) * (size - 3.0));
-	firstHalf *= sum;
-	secondHalf = (3 * power(size - 1.0, 2)) / ((size - 2.0) * (size - 3.0));
-	result = firstHalf - secondHalf;
-
-	return result;
-}
-
-
-float median(float data[], const int size)
-{
-	float temp[MAXSIZEMEDIAN] = { 0 };
 	float result = 0;
+	float dataMean = mean(data, size);
+
+	for (int i = 0; i < size; i++)
+	{
+		result += power((data[i] - dataMean) / deviation, exponent);
+	}
+	return result;
+}
+
+float skewness(const float data[], int size)
+{
+	float deviation, factor;
+
+	if (size < 3)
+	{
+		return 0;
+	}
+	deviation = strdDev(data, size);
+	if (deviation == 0)
+	{
+		return 0;
+	}
+	factor = size / ((size - 1.0f) * (size - 2.0f));
+	return factor * standardisedSum(data, size, deviation, 3);
+}
+
+float kurtosis(const float data[], int size)
+{
+	float deviation, firstHalf, secondHalf;
+
+	if (size < 4)
+	{
+		return 0;
+	}
+	deviation = strdDev(data, size);
+	if (deviation == 0)
+	{
+		return 0;
+	}
+	firstHalf = (size * (size + 1.0f)) / ((size - 1.0f) * (size - 2.0f) * (size - 3.0f));
+	firstHalf *= standardisedSum(data, size, deviation, 4);
+	secondHalf = (3 * power(size - 1.0f, 2)) / ((size - 2.0f) * (size - 3.0f));
+	return firstHalf - secondHalf;
+}
+
+
+float median(const float data[], int size)
+{
+	float temp[MAXSIZEMEDIAN];
+
 	for (int i = 0; i < size; i++)
 	{
 		temp[i] = data[i];
@@ -189,45 +141,32 @@ float median(float data[], const int size)
 	sortArray(temp, size);
 	if (isEven(size))
 	{
-		result = (temp[size / 2 - 1] + temp[size / 2]) / 2.0;
+		return (temp[size / 2 - 1] + temp[size / 2]) / 2.0f;
 	}
-	else
-	{
-		result = temp[size / 2];
-	}
-	return result;
+	return temp[size / 2];
 }
 
 
-float MAD(float data[], int size)
+float MAD(const float data[], int size)
 {
 	float med;
-	float tempData[MAXSIZEMEDIAN] = { 0 };
-	float result = 0;
+	float tempData[MAXSIZEMEDIAN];
 
 	med = median(data, size);
 	for (int i = 0; i < size; i++)
 	{
-
 		tempData[i] = absolute(data[i] - med);
 	}
-	result = median(tempData, size);
-	return result;
+	return median(tempData, size);
 }
 
-int describeStats(float statsResult[7], float data[], int size)
+int describeStats(float statsResult[7], const float data[], int size)
 {
-	int featureNumber;
-	float minMaxRes[2] = { 0 };
-	minMax(minMaxRes, data, size);
-
-	statsResult[0] = minMaxRes[0];
-	statsResult[1] = minMaxRes[1];
+	minMax(statsResult, data, size);
 	statsResult[2] = mean(data, size);
 	statsResult[3] = variance(data, size);
 	statsResult[4] = strdDev(data, size);
 	statsResult[5] = skewness(data, size);
 	statsResult[6] = kurtosis(data, size);
-
-	return 0;
+	return 7;
 }
