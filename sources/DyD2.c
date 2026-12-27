@@ -1,5 +1,7 @@
 #include "DyD2.h"
 
+#include <math.h>
+
 
 //Buffers of the experiment harness (offlinePhase, onlinePhase, validation, singleRun).
 //They hold whole data sets and logs, so they are not needed by the detector itself (see dyd2State).
@@ -613,7 +615,7 @@ static void windowToArray(const struct dyd2State* state, float result[WINDOWSIZE
 
 struct dyd2Result dyd2Step(struct dyd2State* state, float date, float observation[], float label)
 {
-	struct dyd2Result result = { 0, 0, false, 0 };
+	struct dyd2Result result = { state->codeOuter, state->codeInner, false, 0, false };
 	struct sample Sp, Sw;
 	float lastPoint[OUTERFEATURENUMBER];
 	float lastPointScaled[OUTERFEATURENUMBER];
@@ -621,6 +623,16 @@ struct dyd2Result dyd2Step(struct dyd2State* state, float date, float observatio
 	float tempWindow[WINDOWSIZE];
 	float delayedDate; //Date of the observation WINDOWSIZE steps ago, which is the first observation of the time window
 	bool codeRupt = false;
+
+	//An invalid observation would corrupt the window and the maps
+	for (int i = 0; i < OUTERFEATURENUMBER; i++)
+	{
+		if (!isfinite(date) || !isfinite(observation[i]))
+		{
+			return result;
+		}
+	}
+	result.isValid = true;
 
 	//Scaling of current observation
 	for (int i = 0; i < OUTERFEATURENUMBER; i++)
@@ -826,6 +838,10 @@ int onlinePhase(struct dyd2State* state, char testPath[], float labels[][LABELNU
 			label = labels[iteration][LABELROW];
 		}
 		result = dyd2Step(state, date, lastPoint, label);
+		if (!result.isValid)
+		{
+			printf("\nWARNING in onlinePhase: invalid observation ignored at iteration %i\n", iteration);
+		}
 
 		if (result.newAnomaly != 0)
 		{

@@ -57,6 +57,7 @@ struct dyd2Result {
 	int codeInner; //0: no inner detection, 2: inner detection without anomaly, -2: inner anomaly (stays -2 while DyD² is in standby)
 	bool reset; //True if DyD² left standby at this observation
 	int newAnomaly; //-1 or -2 if an anomaly was detected at this observation, 0 otherwise
+	bool isValid; //False if the observation was ignored because it is NaN or infinite. The codes are then those of the previous observation
 };
 
 

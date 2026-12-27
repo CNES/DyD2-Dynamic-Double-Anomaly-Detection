@@ -19,7 +19,7 @@ endif
 default : DyD2
 
 DyD2 : main.o DyD2.o uCluster.o math_HCE.o utility.o inout.o
-	gcc $(CFLAGS) main.o DyD2.o uCluster.o math_HCE.o utility.o inout.o -o DyD2
+	gcc $(CFLAGS) main.o DyD2.o uCluster.o math_HCE.o utility.o inout.o -o DyD2 -lm
 
 
 %.o : sources/%.c 

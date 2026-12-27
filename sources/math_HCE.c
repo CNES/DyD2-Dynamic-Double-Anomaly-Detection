@@ -1,6 +1,7 @@
 #include "math_HCE.h"
 
 
+#include <math.h>
 #include <stdio.h>
 
 
@@ -41,22 +42,7 @@ float power(float data, int exponent)
 
 float sqroot(float data)
 {
-	float result, temp;
-	result = data / 2.0;
-	temp = 0;
-	if (data < 0)
-	{
-		printf("\n\nWARNING in sqrt function: negative data given\n\n");
-	}
-	else
-	{
-		while (result != temp)
-		{
-			temp = result;
-			result = (data / temp + temp) / 2.0;
-		}
-	}
-	return result;
+	return sqrtf(data);
 }
 
 
