@@ -84,11 +84,11 @@ int writeData(char fileName[], float data[], int dataSize)
 	{
 		if (i < dataSize - 1)
 		{
-			fprintf(pFile, "%f,", data[i]);
+			fprintf(pFile, "%.9g,", data[i]);
 		}
 		if (i >= dataSize - 1)
 		{
-			fprintf(pFile, "%f", data[i]);
+			fprintf(pFile, "%.9g", data[i]);
 		}
 
 	}
@@ -207,7 +207,7 @@ int saveUCluster(struct uCluster uCl, char fileName[], int uClusterNumber)
 
 
 	fprintf(pFile, "%s", p.density);
-	fprintf(pFile, "%f\n", (float)uCl.density);
+	fprintf(pFile, "%.9g\n", (float)uCl.density);
 
 
 	fprintf(pFile, "%s", p.size);
@@ -215,11 +215,11 @@ int saveUCluster(struct uCluster uCl, char fileName[], int uClusterNumber)
 	{
 		if (i < uCl.featureNumber - 1)
 		{
-			fprintf(pFile, "%f,", uCl.size[i]);
+			fprintf(pFile, "%.9g,", uCl.size[i]);
 		}
 		if (i >= uCl.featureNumber - 1)
 		{
-			fprintf(pFile, "%f\n", uCl.size[i]);
+			fprintf(pFile, "%.9g\n", uCl.size[i]);
 		}
 	}
 
@@ -229,16 +229,16 @@ int saveUCluster(struct uCluster uCl, char fileName[], int uClusterNumber)
 	{
 		if (i < uCl.featureNumber - 1)
 		{
-			fprintf(pFile, "%f,", uCl.center[i]);
+			fprintf(pFile, "%.9g,", uCl.center[i]);
 		}
 		if (i >= uCl.featureNumber - 1)
 		{
-			fprintf(pFile, "%f\n", uCl.center[i]);
+			fprintf(pFile, "%.9g\n", uCl.center[i]);
 		}
 	}
 
 	fprintf(pFile, "%s", p.score);
-	fprintf(pFile, "%f\n", (float)uCl.score);
+	fprintf(pFile, "%.9g\n", (float)uCl.score);
 
 	fprintf(pFile, "%s", p.creationDate);
 	fprintf(pFile, "%i\n", (int)uCl.creationDate);
@@ -257,7 +257,7 @@ int loadUCluster(struct uCluster* uCl, char fileName[], int desiredUClusterNumbe
 {
 	struct parser p;
 	FILE* pFile;
-	char dataTemp[200];
+	char dataTemp[MAXCHARPERLINE];
 	int index = 0, uClusterNumber = 0;
 	bool isDesiredUClusterFound = false;
 	char* dataSplit1;
@@ -400,7 +400,7 @@ int loadMap(struct map* M, char fileName[], float minMaxValues[2])
 	//We first have to know how many uCluster are stored in the file
 	struct parser p;
 	FILE* pFile;
-	char dataTemp[200];
+	char dataTemp[MAXCHARPERLINE];
 	char* dataSplit1;
 	int uClusterNumber = 0;
 
