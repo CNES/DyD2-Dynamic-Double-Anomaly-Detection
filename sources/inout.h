@@ -1,6 +1,6 @@
 /*
 This file regroups the functions related to communicating with the folder system.
-It means reading the data sets, and saving and loading the detection maps.
+It means reading the data sets and the settings, and saving and loading the detection maps.
 All the functions print a message on stderr when they fail.
 */
 
@@ -8,6 +8,7 @@ All the functions print a message on stderr when they fail.
 #ifndef INOUT_H
 #define INOUT_H
 
+#include "config.h"
 #include "uCluster.h"
 
 
@@ -74,5 +75,17 @@ int saveMap(const struct map* M, const char fileName[]);
 * Output: type = int, 0 or an ioError
 */
 int loadMap(struct map* M, const char fileName[]);
+
+/*
+* loadConfig
+* Load the settings of DyD² from a text file, with one "name = value" per line. A # starts a comment.
+* The settings that are not in the file keep their default value. An unknown name, a setting given twice or a value out of range is an error.
+* See config/simulation.conf for the list of the settings.
+* Input:
+*	config: type = pointer to dyd2Config, receives the settings
+*	fileName: type = string, path of the file
+* Output: type = int, 0 or an ioError
+*/
+int loadConfig(struct dyd2Config* config, const char fileName[]);
 
 #endif

@@ -408,3 +408,130 @@ int loadMap(struct map* M, const char fileName[])
 	error = loadMapLines(pFile, M, fileName);
 	return closeReadFile(pFile, fileName, error);
 }
+
+
+//Sets a setting from its text value. Returns false if the value has not the right type
+static bool setSetting(struct dyd2Config* config, int settingID, const char value[])
+{
+	int policy;
+
+	switch (settingID)
+	{
+	case 0:
+		return parseInt(value, &config->windowSize);
+	case 1:
+		return parseFloat(value, &config->uClSizeRupture);
+	case 2:
+		return parseFloat(value, &config->uClSizeOuter);
+	case 3:
+		return parseFloat(value, &config->uClSizeInner);
+	case 4:
+		return parseInt(value, &config->innerFeatureNumber);
+	case 5:
+		return parseInt(value, &config->outerDensityThreshold);
+	case 6:
+		return parseInt(value, &config->innerDensityThreshold);
+	case 7:
+		return parseFloat(value, &config->ageLimit);
+	case 8:
+		return parseFloat(value, &config->agePenalty);
+	case 9:
+		return parseInt(value, &config->replacedDataNumber);
+	case 10:
+		config->protectSparseClusters = strcmp(value, "true") == 0;
+		return config->protectSparseClusters || strcmp(value, "false") == 0;
+	case 11:
+		if (!parseInt(value, &policy) || policy < RESET_ALWAYS || policy > RESET_LABEL_AND_OUTER_MAP)
+		{
+			return false;
+		}
+		config->resetPolicy = (enum resetPolicy)policy;
+		return true;
+	}
+	return false;
+}
+
+
+static int loadConfigLines(FILE* pFile, struct dyd2Config* config, const char fileName[])
+{
+	//Same order as in setSetting()
+	static const char* const names[] = {
+		"window_size", "rupture_cluster_size", "outer_cluster_size", "inner_cluster_size", "inner_feature_number",
+		"outer_density_threshold", "inner_density_threshold", "age_limit", "age_penalty", "replaced_data_number",
+		"protect_sparse_clusters", "reset_policy" };
+	enum { SETTINGNUMBER = sizeof(names) / sizeof(names[0]) };
+	bool isSet[SETTINGNUMBER] = { false };
+	char line[MAXCHARPERLINE], message[MAXCHARPERLINE + 50];
+	char* text;
+	char* value;
+	int lineNumber = 0, ID, status;
+
+	while ((status = readLine(pFile, line)) != 0)
+	{
+		lineNumber++;
+		if (status < 0)
+		{
+			return formatError(fileName, lineNumber, "the line is too long");
+		}
+		line[strcspn(line, "#")] = '\0';
+		text = trim(line);
+		if (*text == '\0')
+		{
+			continue;
+		}
+		value = strchr(text, '=');
+		if (value == NULL)
+		{
+			return formatError(fileName, lineNumber, "a \"name = value\" line is expected");
+		}
+		*value = '\0';
+		value = trim(value + 1);
+		text = trim(text);
+
+		for (ID = 0; ID < SETTINGNUMBER && strcmp(text, names[ID]) != 0; ID++);
+		if (ID == SETTINGNUMBER)
+		{
+			snprintf(message, sizeof(message), "unknown setting \"%s\"", text);
+			return formatError(fileName, lineNumber, message);
+		}
+		if (isSet[ID])
+		{
+			snprintf(message, sizeof(message), "%s is given twice", text);
+			return formatError(fileName, lineNumber, message);
+		}
+		isSet[ID] = true;
+		if (!setSetting(config, ID, value))
+		{
+			snprintf(message, sizeof(message), "invalid value for %s", text);
+			return formatError(fileName, lineNumber, message);
+		}
+	}
+	return 0;
+}
+
+
+int loadConfig(struct dyd2Config* config, const char fileName[])
+{
+	const char* message;
+	int error;
+	FILE* pFile;
+
+	*config = dyd2DefaultConfig();
+	pFile = openFile(fileName, "r");
+	if (pFile == NULL)
+	{
+		return IO_OPEN;
+	}
+	error = closeReadFile(pFile, fileName, loadConfigLines(pFile, config, fileName));
+	if (error != 0)
+	{
+		return error;
+	}
+	message = dyd2CheckConfig(config);
+	if (message != NULL)
+	{
+		fprintf(stderr, "ERROR: file %s: %s\n", fileName, message);
+		return IO_FORMAT;
+	}
+	return 0;
+}

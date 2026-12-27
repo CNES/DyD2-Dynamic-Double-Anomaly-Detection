@@ -1,5 +1,5 @@
 /*
-Runtime settings of DyD².
+Runtime settings of DyD². They can be changed without rebuilding, see loadConfig() in inout.h.
 The array sizes, which must be known at build time, are in parameters.h.
 */
 
@@ -43,7 +43,7 @@ struct dyd2Config {
 
 /*
 * dyd2DefaultConfig
-* Output: type = dyd2Config, the default settings
+* Output: type = dyd2Config, the default settings (those of config/simulation.conf)
 */
 struct dyd2Config dyd2DefaultConfig(void);
 

@@ -1,6 +1,6 @@
 /*
 Build-time parameters of DyD²: array sizes and file layout.
-The settings of the algorithm are not here: see config.h.
+The settings of the algorithm are not here: they are read at runtime, see config.h and the config folder.
 */
 
 #pragma once
