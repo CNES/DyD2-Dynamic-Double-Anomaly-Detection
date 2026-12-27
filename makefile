@@ -1,11 +1,16 @@
 #
 # This is the MakeFile for Dynamic Double Anomaly Detection (DyD2) program.
 #
-#  -g    adds debugging information to the executable file
-#  -Wall turns on most, but not all, compiler warnings
+#  make           build the program
+#  make clean     delete the built files
 
-# The C compiler is gcc
-CFLAGS  = -g -Wall
+CC = gcc
+CFLAGS = -std=c11 -O2 -g -Wall -Wextra -Wshadow
+
+# The detector (first line) can be embedded without the rest
+OBJECTS = DyD2.o config.o uCluster.o math_HCE.o utility.o \
+          inout.o experiment.o
+HEADERS = $(wildcard sources/*.h)
 
 # File deletion command: make falls back to cmd.exe (no rm) when no sh is found, e.g. when run from PowerShell.
 # cmd's echo keeps the quotes, sh's echo removes them.
@@ -18,21 +23,15 @@ endif
 
 default : DyD2
 
-DyD2 : main.o DyD2.o uCluster.o math_HCE.o utility.o inout.o experiment.o
-	gcc $(CFLAGS) main.o DyD2.o uCluster.o math_HCE.o utility.o inout.o experiment.o -o DyD2 -lm
+DyD2 : main.o $(OBJECTS)
+	$(CC) $(CFLAGS) main.o $(OBJECTS) -o DyD2 -lm
+
+%.o : sources/%.c $(HEADERS)
+	$(CC) $(CFLAGS) -c $<
 
 
-%.o : sources/%.c 
-	gcc $(CFLAGS) -c $<
-
-main.o : sources/parameters.h sources/experiment.h sources/DyD2.h
-experiment.o : sources/experiment.h sources/DyD2.h sources/parameters.h sources/uCluster.h sources/inout.h
-DyD2.o : sources/DyD2.h sources/parameters.h sources/uCluster.h
-uCluster.o : sources/uCluster.h sources/math_HCE.h
-math_HCE.o : sources/math_HCE.h sources/utility.h
-utility.o : sources/utility.h sources/parameters.h
-inout.o : sources/inout.h sources/parameters.h sources/uCluster.h
+.PHONY : default clean
 
 # To start over from scratch, type 'make clean'.
-clean: 
+clean:
 	$(RM) *.o DyD2 DyD2.exe

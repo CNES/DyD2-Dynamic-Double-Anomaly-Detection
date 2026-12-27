@@ -3,41 +3,33 @@
 
 bool isEven(int number)
 {
-	if (number % 2 == 0)
-	{
-		return true;
-	}
-	else
-	{
-		return false;
-	}
+	return number % 2 == 0;
 }
 
-void minMax(float result[2], float data[], int size)
+
+void minMax(float result[2], const float data[], int size)
 {
-	float min, max;
-	min = max = data[0];
+	result[0] = result[1] = data[0];
 	for (int i = 1; i < size; i++)
 	{
-		if (min > data[i])
+		if (result[0] > data[i])
 		{
-			min = data[i];
+			result[0] = data[i];
 		}
-		if (max < data[i])
+		if (result[1] < data[i])
 		{
-			max = data[i];
+			result[1] = data[i];
 		}
 	}
-	result[0] = min;
-	result[1] = max;
 }
 
-void minMax2D(float returnedMinMax[], float data[][OUTERFEATURENUMBER], int indexSize, int featureNumber)
+
+void minMax2D(float returnedMinMax[2], float data[][OUTERFEATURENUMBER], int indexSize)
 {
 	returnedMinMax[0] = returnedMinMax[1] = data[0][0];
 	for (int i = 0; i < indexSize; i++)
 	{
-		for (int j = 0; j < featureNumber; j++)
+		for (int j = 0; j < OUTERFEATURENUMBER; j++)
 		{
 			if (returnedMinMax[0] > data[i][j])
 			{
@@ -49,7 +41,6 @@ void minMax2D(float returnedMinMax[], float data[][OUTERFEATURENUMBER], int inde
 			}
 		}
 	}
-
 }
 
 
@@ -71,6 +62,7 @@ void shiftArray(float array[], int size, float newValue)
 	array[size - 1] = newValue;
 }
 
+
 void shiftIntArray(int array[], int size, int newValue)
 {
 	for (int i = 0; i < size - 1; i++)
@@ -80,7 +72,8 @@ void shiftIntArray(int array[], int size, int newValue)
 	array[size - 1] = newValue;
 }
 
-void shift2DOuter(float array[][OUTERFEATURENUMBER], int size, float newValues[])
+
+void shift2DOuter(float array[][OUTERFEATURENUMBER], int size, const float newValues[])
 {
 	for (int i = 0; i < size - 1; i++)
 	{
@@ -88,14 +81,13 @@ void shift2DOuter(float array[][OUTERFEATURENUMBER], int size, float newValues[]
 		{
 			array[i][j] = array[i + 1][j];
 		}
-
 	}
 	for (int j = 0; j < OUTERFEATURENUMBER; j++)
 	{
 		array[size - 1][j] = newValues[j];
 	}
-
 }
+
 
 void sortArray(float data[], int size)
 {

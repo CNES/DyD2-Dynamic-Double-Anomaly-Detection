@@ -1,13 +1,14 @@
 #include "uCluster.h"
 
+#include <stddef.h>
 
 
 //sample functions
 
-void initSample(struct sample* S, int featNumber, float date, float features[])
+void initSample(struct sample* S, int featNumber, float date, const float features[])
 {
 	S->featureNumber = featNumber;
-	S->date = date;
+	S->date = (int)date;
 	for (int i = 0; i < featNumber; i++)
 	{
 		S->features[i] = features[i];
@@ -15,25 +16,21 @@ void initSample(struct sample* S, int featNumber, float date, float features[])
 }
 
 
-
 //uCluster functions
 
-void initUCluster(struct uCluster* uCl, struct sample S, float size[])
+void initUCluster(struct uCluster* uCl, const struct sample* S, const float size[])
 {
-	uCl->featureNumber = S.featureNumber;
+	uCl->featureNumber = S->featureNumber;
 	uCl->dataNumber = 1;
-	for (int i = 0; i < S.featureNumber; i++)
+	for (int i = 0; i < S->featureNumber; i++)
 	{
 		uCl->size[i] = size[i];
+		uCl->center[i] = S->features[i];
 	}
-	uCl->density = density(uCl->dataNumber, S.featureNumber,size);
-	for (int feat = 0; feat < S.featureNumber; feat++)
-	{
-		uCl->center[feat] = S.features[feat];
-	}
+	uCl->density = density(uCl->dataNumber, uCl->featureNumber, uCl->size);
 	uCl->score = 0;
-	uCl->creationDate = S.date;
-	uCl->lastUpdate = S.date;
+	uCl->creationDate = S->date;
+	uCl->lastUpdate = S->date;
 }
 
 void setUClusterDensity(struct uCluster* uCl, int newDataNumber, float lastUpdateDate)
@@ -42,28 +39,24 @@ void setUClusterDensity(struct uCluster* uCl, int newDataNumber, float lastUpdat
 	uCl->density = density(uCl->dataNumber, uCl->featureNumber, uCl->size);
 	if (lastUpdateDate > uCl->lastUpdate)
 	{
-		uCl->lastUpdate = lastUpdateDate;
+		uCl->lastUpdate = (int)lastUpdateDate;
 	}
-
 }
 
-
-void updateUCluster(struct uCluster* uCl, struct sample S)
+void updateUCluster(struct uCluster* uCl, const struct sample* S)
 {
-
-	if (!sameFeatureNumber(*uCl, S))
+	if (!sameFeatureNumber(uCl, S))
 	{
 		return;
 	}
 	for (int i = 0; i < uCl->featureNumber; i++)
 	{
-		uCl->center[i] = (S.features[i] + (uCl->dataNumber * uCl->center[i])) / (1 + uCl->dataNumber);
+		uCl->center[i] = (S->features[i] + (uCl->dataNumber * uCl->center[i])) / (1 + uCl->dataNumber);
 	}
-	setUClusterDensity(uCl, uCl->dataNumber + 1, S.date);
+	setUClusterDensity(uCl, uCl->dataNumber + 1, S->date);
 }
 
-
-float distance(struct uCluster uCl, struct sample S)
+float distance(const struct uCluster* uCl, const struct sample* S)
 {
 	float distance = 0;
 
@@ -71,28 +64,28 @@ float distance(struct uCluster uCl, struct sample S)
 	{
 		return -1.0;
 	}
-	for (int feat = 0; feat < uCl.featureNumber; feat++)
+	for (int feat = 0; feat < uCl->featureNumber; feat++)
 	{
-		distance += manhattan(uCl.center[feat], S.features[feat]);
+		distance += manhattan(uCl->center[feat], S->features[feat]);
 	}
 	return distance;
 }
 
-float reachable(struct uCluster uCl, struct sample S)
+float reachable(const struct uCluster* uCl, const struct sample* S)
 {
-	float distance = 0.0;
+	float distance = 0;
 	float featureDistance;
 
 	if (!sameFeatureNumber(uCl, S))
 	{
 		return -1.0;
 	}
-	for (int i = 0; i < uCl.featureNumber; i++)
+	for (int i = 0; i < uCl->featureNumber; i++)
 	{
-		featureDistance = manhattan(uCl.center[i], S.features[i]);
+		featureDistance = manhattan(uCl->center[i], S->features[i]);
 
 		//If only one feature of data point is not inside the hyperbox of uCluster, then S is outside uCl
-		if (featureDistance >= uCl.size[i]/2.0)
+		if (featureDistance >= uCl->size[i] / 2.0f)
 		{
 			return -1.0;
 		}
@@ -101,12 +94,14 @@ float reachable(struct uCluster uCl, struct sample S)
 	return distance;
 }
 
-bool sameFeatureNumber(struct uCluster uCl, struct sample S)
+bool sameFeatureNumber(const struct uCluster* uCl, const struct sample* S)
 {
-	return uCl.featureNumber == S.featureNumber;
+	return uCl->featureNumber == S->featureNumber;
 }
 
+
 //map functions
+
 void initMap(struct map* M)
 {
 	M->uClNumber = 0;
@@ -114,23 +109,22 @@ void initMap(struct map* M)
 	M->trainMinMax[1] = 1;
 }
 
-bool addMap(struct map* M, struct uCluster uCl)
+bool addMap(struct map* M, const struct uCluster* uCl)
 {
 	if (M->uClNumber >= MAXUCLUSTERS)
 	{
 		return false;
 	}
-	M->uCl[M->uClNumber] = uCl;
-	M->uClNumber += 1;
+	M->uCl[M->uClNumber] = *uCl;
+	M->uClNumber++;
 	return true;
 }
 
-bool isReachable(struct map M, struct sample S)
+bool isReachable(const struct map* M, const struct sample* S)
 {
-
-	for (int i = 0; i < M.uClNumber; i++)
+	for (int i = 0; i < M->uClNumber; i++)
 	{
-		if (reachable(M.uCl[i], S) >= 0) //reachable() return -1 when S not in reach
+		if (reachable(&M->uCl[i], S) >= 0) //reachable() return -1 when S not in reach
 		{
 			return true;
 		}
@@ -138,92 +132,81 @@ bool isReachable(struct map M, struct sample S)
 	return false;
 }
 
-
-int closestReachableUCl(struct map M, struct sample S)
+int closestReachableUCl(const struct map* M, const struct sample* S)
 {
 	float minDistance = -1.0;
 	float distance;
 	int closestUCluster = -1;
 
-	minDistance = -1.0;
-	for (int i = 0; i < M.uClNumber; i++)
+	for (int i = 0; i < M->uClNumber; i++)
 	{
-		distance = reachable(M.uCl[i], S);
-
-		if (distance >= 0) //If uCluster is reachable for S
-		{
-			if (minDistance < 0 || minDistance > distance) //minDistance<0 means that we are in the first reachable uCLuster, so we initialize minDist
-			{
-				closestUCluster = i;
-				minDistance = distance;
-			}
-		}
-	}
-
-	return closestUCluster;
-}
-
-
-int closestUCl(struct map M, struct sample S)
-{
-	float minDistance = -1.0;
-	float distance;
-	int closestUCluster = -1;
-
-	for (int i = 0; i < M.uClNumber; i++)
-	{
-		distance = 0.0;
-		for (int j = 0; j < M.uCl[i].featureNumber; j++)
-		{
-			distance += manhattan(M.uCl[i].center[j], S.features[j]);
-		}
-
-		if (minDistance < 0 || minDistance > distance) //minDistance<0 means that we are in the first reachable uCLuster, so we initialize minDist
+		distance = reachable(&M->uCl[i], S);
+		if (distance >= 0 && (minDistance < 0 || minDistance > distance)) //minDistance<0 means that this is the first reachable uCluster
 		{
 			closestUCluster = i;
 			minDistance = distance;
 		}
-		
 	}
-
 	return closestUCluster;
 }
 
-int reachableMap(int reachableID[], struct map M, struct sample S)
+int closestUCl(const struct map* M, const struct sample* S)
 {
-	int iteration = 0;
-	for (int i = 0; i < M.uClNumber; i++)
+	float minDistance = -1.0;
+	float currentDistance;
+	int closestUCluster = -1;
+
+	for (int i = 0; i < M->uClNumber; i++)
 	{
-		if (reachable(M.uCl[i], S) >= 0) //reachable() return -1 when S not in reach
-		{			
-			reachableID[iteration] = i;
-			iteration++;
+		currentDistance = distance(&M->uCl[i], S);
+		if (minDistance < 0 || minDistance > currentDistance) //minDistance<0 means that this is the first uCluster
+		{
+			closestUCluster = i;
+			minDistance = currentDistance;
 		}
 	}
-	return iteration;
+	return closestUCluster;
+}
+
+bool countInReachable(struct map* M, const struct sample* S, int exceptID)
+{
+	bool isReached = false;
+
+	for (int i = 0; i < M->uClNumber; i++)
+	{
+		if (i != exceptID && reachable(&M->uCl[i], S) >= 0)
+		{
+			setUClusterDensity(&M->uCl[i], M->uCl[i].dataNumber + 1, S->date);
+			isReached = true;
+		}
+	}
+	return isReached;
 }
 
 void setLastUpdate(struct map* M, float firstIteration)
 {
 	for (int i = 0; i < M->uClNumber; i++)
 	{
-		M->uCl[i].lastUpdate = firstIteration;
-		M->uCl[i].creationDate = firstIteration;
+		M->uCl[i].lastUpdate = (int)firstIteration;
+		M->uCl[i].creationDate = (int)firstIteration;
 	}
 }
 
 void mapAgeing(struct map* M, float currentDate, float ageThreshold, float penalty)
 {
+	struct uCluster* uCl;
+
 	for (int i = 0; i < M->uClNumber; i++)
 	{
-		if ((M->uCl[i].lastUpdate < currentDate - ageThreshold) && (M->uCl[i].dataNumber > 1))
+		uCl = &M->uCl[i];
+		if ((uCl->lastUpdate < currentDate - ageThreshold) && (uCl->dataNumber > 1))
 		{
-			M->uCl[i].dataNumber = (int)(M->uCl[i].dataNumber * penalty);
-			if (M->uCl[i].dataNumber <= 1)
+			uCl->dataNumber = (int)(uCl->dataNumber * penalty);
+			if (uCl->dataNumber < 1)
 			{
-				M->uCl[i].dataNumber = 1;
+				uCl->dataNumber = 1;
 			}
-			M->uCl[i].density = density(M->uCl[i].dataNumber, M->uCl[i].featureNumber, M->uCl[i].size);
+			uCl->density = density(uCl->dataNumber, uCl->featureNumber, uCl->size);
 		}
 	}
 }

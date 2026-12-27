@@ -2,7 +2,7 @@
 #ifndef MATH_HCE_H
 #define MATH_HCE_H
 
-#define MAXSIZEMEDIAN 1000
+#define MAXSIZEMEDIAN 1000 //Maximum length of the data given to median() and MAD()
 
 #include "utility.h"
 
@@ -29,9 +29,8 @@ float power(float data, int exponent);
 /*
 * sqroot
 * Return the the square root value of given number
-* //https://ourcodeworld.com/articles/read/884/how-to-get-the-square-root-of-a-number-without-using-the-sqrt-function-in-c
 * Input:
-*	data: type = float, value to consider for square root operation
+*	data: type = float, value to consider for square root operation. It must be 0 or more
 * Output: type = float, square root value of "data" parameter
 */
 float sqroot(float data);
@@ -57,7 +56,7 @@ float manhattan(float x1, float x2);
 *	size: type = float[], length of each dimension of the uCluster
 * Output: type = float, density of uCluster
 */
-float density(int dataNumber, int featureNumber, float size[]);
+float density(int dataNumber, int featureNumber, const float size[]);
 
 
 /*
@@ -68,7 +67,7 @@ float density(int dataNumber, int featureNumber, float size[]);
 *	size: type = int, length of data
 * Output: type = float, mean of data set
 */
-float mean(float data[], int size);
+float mean(const float data[], int size);
 
 /*
 * variance
@@ -78,7 +77,7 @@ float mean(float data[], int size);
 *	size: type = int, length of data
 * Output: type = float, variance of data set
 */
-float variance(float data[], int size);
+float variance(const float data[], int size);
 
 /*
 * strdDev
@@ -88,7 +87,7 @@ float variance(float data[], int size);
 *	size: type = int, length of data
 * Output: type = float, standard deviation of data set
 */
-float strdDev(float data[], int size);
+float strdDev(const float data[], int size);
 
 /*
 * skewness
@@ -97,9 +96,9 @@ float strdDev(float data[], int size);
 * Input:
 *	data: type = float[], data set to analyse
 *	size: type = int, length of data
-* Output: type = float, skewness of data set
+* Output: type = float, skewness of data set. 0 if all values are equal or if size < 3
 */
-float skewness(float data[], int size);
+float skewness(const float data[], int size);
 
 /*
 * kurtosis
@@ -108,9 +107,9 @@ float skewness(float data[], int size);
 * Input:
 *	data: type = float[], data set to analyse
 *	size: type = int, length of data
-* Output: type = float, kurtosis of data set
+* Output: type = float, kurtosis of data set. 0 if all values are equal or if size < 4
 */
-float kurtosis(float data[], int size);
+float kurtosis(const float data[], int size);
 
 /*
 * median
@@ -121,7 +120,7 @@ float kurtosis(float data[], int size);
 *	size: type = int, length of data
 * Output: type = float, median of data set
 */
-float median(float data[], int size);
+float median(const float data[], int size);
 
 /*
 * MAD
@@ -132,7 +131,7 @@ float median(float data[], int size);
 *	size: type = int, length of data
 * Output: type = float, MAD of data set
 */
-float MAD(float data[], int size);
+float MAD(const float data[], int size);
 
 
 /*
@@ -146,7 +145,7 @@ float MAD(float data[], int size);
 *	size: type = int, length of data
 * Output: type = int, Number of statistical calculations performed (7 right now)
 */
-int describeStats(float statsResult[7], float data[], int size);
+int describeStats(float statsResult[7], const float data[], int size);
 
 
 #endif

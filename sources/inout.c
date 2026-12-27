@@ -368,9 +368,9 @@ static int loadMapLines(FILE* pFile, struct map* M, const char fileName[])
 			{
 				return formatError(fileName, lineNumber, error);
 			}
-			if (!addMap(M, uCl))
+			if (!addMap(M, &uCl))
 			{
-				return formatError(fileName, lineNumber, "too many uClusters (see MAXUCLUSTERS in uCluster.h)");
+				return formatError(fileName, lineNumber, "too many uClusters (see MAXUCLUSTERS in parameters.h)");
 			}
 		}
 		else if (strncmp(text, "Min_value:", 10) == 0)

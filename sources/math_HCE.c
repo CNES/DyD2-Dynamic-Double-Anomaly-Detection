@@ -1,18 +1,11 @@
 #include "math_HCE.h"
 
-
 #include <math.h>
-
 
 
 float absolute(float value)
 {
-	float result = value;
-	if (value < 0)
-	{
-		result = -value;
-	}
-	return result;
+	return value < 0 ? -value : value;
 }
 
 float power(float data, int exponent)
@@ -36,16 +29,12 @@ float sqroot(float data)
 }
 
 
-
 float manhattan(float x1, float x2)
 {
-	float distance;
-
-	distance = x2 - x1;
-	return absolute(distance);
+	return absolute(x2 - x1);
 }
 
-float density(int dataNumber, int featureNumber, float size[])
+float density(int dataNumber, int featureNumber, const float size[])
 {
 	float volume = 1;
 	float density;
@@ -55,29 +44,25 @@ float density(int dataNumber, int featureNumber, float size[])
 	}
 
 	density = dataNumber / volume;
-	if (density < 0.0000001)
+	if (density < 0.0000001f)
 	{
-		density = 0.0000001;
+		density = 0.0000001f;
 	}
 	return density;
 }
 
 
-
-
-float mean(float data[], int size)
+float mean(const float data[], int size)
 {
 	float result = 0;
 	for (int i = 0; i < size; i++)
 	{
 		result += data[i];
 	}
-
-	result = result / size;
-	return result;
+	return result / size;
 }
 
-float variance(float data[], int size)
+float variance(const float data[], int size)
 {
 	float result = 0;
 	float dataMean;
@@ -87,17 +72,16 @@ float variance(float data[], int size)
 	{
 		result += power((data[i] - dataMean), 2);
 	}
-	result = result / (size - 1.0);
-	return result;
+	return result / (size - 1);
 }
 
-float strdDev(float data[], int size)
+float strdDev(const float data[], int size)
 {
 	return sqroot(variance(data, size));
 }
 
 //Sum of the standardised values raised to a power. Shared by skewness and kurtosis. deviation must not be 0
-static float standardisedSum(float data[], int size, float deviation, int exponent)
+static float standardisedSum(const float data[], int size, float deviation, int exponent)
 {
 	float result = 0;
 	float dataMean = mean(data, size);
@@ -109,7 +93,7 @@ static float standardisedSum(float data[], int size, float deviation, int expone
 	return result;
 }
 
-float skewness(float data[], int size)
+float skewness(const float data[], int size)
 {
 	float deviation, factor;
 
@@ -126,7 +110,7 @@ float skewness(float data[], int size)
 	return factor * standardisedSum(data, size, deviation, 3);
 }
 
-float kurtosis(float data[], int size)
+float kurtosis(const float data[], int size)
 {
 	float deviation, firstHalf, secondHalf;
 
@@ -146,10 +130,10 @@ float kurtosis(float data[], int size)
 }
 
 
-float median(float data[], const int size)
+float median(const float data[], int size)
 {
-	float temp[MAXSIZEMEDIAN] = { 0 };
-	float result = 0;
+	float temp[MAXSIZEMEDIAN];
+
 	for (int i = 0; i < size; i++)
 	{
 		temp[i] = data[i];
@@ -157,44 +141,32 @@ float median(float data[], const int size)
 	sortArray(temp, size);
 	if (isEven(size))
 	{
-		result = (temp[size / 2 - 1] + temp[size / 2]) / 2.0;
+		return (temp[size / 2 - 1] + temp[size / 2]) / 2.0f;
 	}
-	else
-	{
-		result = temp[size / 2];
-	}
-	return result;
+	return temp[size / 2];
 }
 
 
-float MAD(float data[], int size)
+float MAD(const float data[], int size)
 {
 	float med;
-	float tempData[MAXSIZEMEDIAN] = { 0 };
-	float result = 0;
+	float tempData[MAXSIZEMEDIAN];
 
 	med = median(data, size);
 	for (int i = 0; i < size; i++)
 	{
-
 		tempData[i] = absolute(data[i] - med);
 	}
-	result = median(tempData, size);
-	return result;
+	return median(tempData, size);
 }
 
-int describeStats(float statsResult[7], float data[], int size)
+int describeStats(float statsResult[7], const float data[], int size)
 {
-	float minMaxRes[2] = { 0 };
-	minMax(minMaxRes, data, size);
-
-	statsResult[0] = minMaxRes[0];
-	statsResult[1] = minMaxRes[1];
+	minMax(statsResult, data, size);
 	statsResult[2] = mean(data, size);
 	statsResult[3] = variance(data, size);
 	statsResult[4] = strdDev(data, size);
 	statsResult[5] = skewness(data, size);
 	statsResult[6] = kurtosis(data, size);
-
 	return 7;
 }
