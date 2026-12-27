@@ -41,7 +41,6 @@ struct dyd2State {
 	float window[WINDOWSIZE][OUTERFEATURENUMBER]; //Sliding time window of raw observations
 	float dates[WINDOWSIZE + 1]; //Dates of the last WINDOWSIZE+1 observations. dates[0] is the date of the observation WINDOWSIZE steps ago
 	int codeOuterMemory[WINDOWSIZE]; //Outer detection codes of the last WINDOWSIZE observations
-	int codeInnerMemory[WINDOWSIZE]; //Inner detection codes of the last WINDOWSIZE observations
 	int codeOuter; //Current outer detection code (see struct dyd2Result)
 	int codeInner; //Current inner detection code (see struct dyd2Result)
 	bool interrupt; //True while DyD² is in standby after an anomaly, until a reset condition is met
@@ -177,11 +176,9 @@ void featureExtractionScaled(float window[], struct sample* Sw, float date, floa
 *	ageThreshold: type = float, age limit at which a uCluster start to degrade
 *   penalty: type = float, penalty to be applied when degrading a uCluster. It is currently implemented as a linear degradation function <newDensity = penalty * oldDensity>
 *	dataNumberMin: type = float, minimum density allowed before a uCluster is replaced in a map
-*	scoreThreshold: type = float, used for Christoffel update (NOT YET IMPLEMENTED)
-*	christoffelObjectPath: type = float, used for Christoffel update (NOT YET IMPLEMENTED)
 * Output: None
 */
-void mapUpdate(struct sample S, struct map* map, float date, float ageThreshold, float agePenalty, float dataNumberMin, float scoreThreshold, char christoffelObjectPath[]);
+void mapUpdate(struct sample S, struct map* map, float date, float ageThreshold, float agePenalty, float dataNumberMin);
 
 /*
 * dyd2Init

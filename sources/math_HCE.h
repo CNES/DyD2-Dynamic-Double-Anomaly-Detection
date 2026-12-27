@@ -2,7 +2,6 @@
 #ifndef MATH_HCE_H
 #define MATH_HCE_H
 
-#define MAXROW 6
 #define MAXSIZEMEDIAN 1000
 
 #include "utility.h"

@@ -4,20 +4,6 @@
 
 //sample functions
 
-void printSample(struct sample S)
-{
-	printf("\nSample printing:\n");
-	printf("Feature number: %i\n", S.featureNumber);
-	printf("Date: %i\n", S.date);
-	printf("feature value: ");
-	for (int i = 0; i < S.featureNumber; i++)
-	{
-		printf("%f  ", S.features[i]);
-	}
-	printf("\n");
-
-}
-
 void initSample(struct sample* S, int featNumber, float date, float features[])
 {
 	S->featureNumber = featNumber;
@@ -31,28 +17,6 @@ void initSample(struct sample* S, int featNumber, float date, float features[])
 
 
 //uCluster functions
-
-void printUCluster(struct uCluster uCl)
-{
-	printf("\nuCluster printing:\n");
-	printf("Feature number: %i\n", uCl.featureNumber);
-	printf("Data number: %i\n", uCl.dataNumber);
-	printf("Density: %f\n", uCl.density);
-	printf("Size: ");
-	for (int i = 0; i < uCl.featureNumber; i++)
-	{
-		printf("%f  ", uCl.size[i]);
-	}
-	printf("\nCenter: ");
-	for (int j = 0; j < uCl.featureNumber; j++)
-	{
-		printf("%f  ", uCl.center[j]);
-	}
-	printf("\nScore: %f\n", uCl.score);
-	printf("Creation date: %i\n", uCl.creationDate);
-	printf("Last update: %i\n\n", uCl.lastUpdate);
-}
-
 
 void initUCluster(struct uCluster* uCl, struct sample S, float size[])
 {
@@ -80,7 +44,6 @@ void setUClusterDensity(struct uCluster* uCl, int newDataNumber, float lastUpdat
 	{
 		uCl->lastUpdate = lastUpdateDate;
 	}
-	//uCl->lastUpdate = lastUpdateDate;
 
 }
 
@@ -96,10 +59,7 @@ void updateUCluster(struct uCluster* uCl, struct sample S)
 	
 	for (int i = 0; i < uCl->featureNumber; i++)
 	{
-		//uCl->center[i] = uCl->center[i] + ((S.features[i] - uCl->center[i]) / (2.0 * (uCl->dataNumber - 1)));
 		uCl->center[i] = (S.features[i] + (uCl->dataNumber * uCl->center[i])) / (1 + uCl->dataNumber);
-		//newSample = uCl->center[i] + ((S.features[i] - uCl->center[i]) / (uCl->dataNumber - 1.0));
-		//uCl->center[i] = (newSample + uCl->center[i]) / 2.0;
 	}
 	setUClusterDensity(uCl, uCl->dataNumber + 1, S.date);
 }
@@ -160,18 +120,10 @@ bool sameFeatureNumber(struct uCluster uCl, struct sample S)
 //map functions
 void initMap(struct map* M)
 {
-	//M->uCl[0] = NULL;
 	M->uClNumber = 0;
 	M->trainMinMax[0] = 0;
 	M->trainMinMax[1] = 1;
 }
-
-void updateUClListMinMax(struct map* M, float minMaxValues[2])
-{
-	M->trainMinMax[0] = minMaxValues[0];
-	M->trainMinMax[1] = minMaxValues[1];
-}
-
 
 void addMap(struct map* M, struct uCluster uCl)
 {
@@ -184,17 +136,6 @@ void addMap(struct map* M, struct uCluster uCl)
 	M->uCl[M->uClNumber] = uCl;
 	M->uClNumber += 1;
 }
-
-void printMap(struct map M)
-{
-	printf("\nPrinting of uCluster list:\n");
-	for (int i = 0; i < M.uClNumber; i++)
-	{
-		printf("uCluster number %i on %i in list:", i + 1, M.uClNumber);
-		printUCluster(M.uCl[i]);
-	}
-}
-
 
 bool isReachable(struct map M, struct sample S)
 {
@@ -274,19 +215,12 @@ int reachableMap(int reachableID[], struct map M, struct sample S)
 	return iteration;
 }
 
-void replaceUCluster(struct map* M, struct uCluster uCl, int uClusterNumber)
-{
-	M->uCl[uClusterNumber] = uCl;
-}
-
-
 void setLastUpdate(struct map* M, float firstIteration)
 {
 	for (int i = 0; i < M->uClNumber; i++)
 	{
 		M->uCl[i].lastUpdate = firstIteration;
 		M->uCl[i].creationDate = firstIteration;
-		//M->uCl[i].dataNumber = 1;
 	}
 }
 

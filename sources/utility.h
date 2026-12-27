@@ -66,7 +66,7 @@ void shiftIntArray(int array[], int size, int newValue);
 /*
 * shift2DOuter
 * Shift all values of an array from one indice lower (i-1 = i) and replaces the last value by the given value in newValue
-* It is done for the outer features processed by DyD², so that the dimension are similar
+* It is done for the outer features processed by DyDÂ², so that the dimension are similar
 * Input:
 *	array: type = int[INDEX][FEATURE], array to shift
 *	size: type = int, size of the array (or last value)
@@ -74,19 +74,6 @@ void shiftIntArray(int array[], int size, int newValue);
 * Output: None
 */
 void shift2DOuter(float array[][OUTERFEATURENUMBER], int size, float newValues[]);
-
-/*
-* shift2DInner
-* Shift all values of an array from one indice lower (i-1 = i) and replaces the last value by the given value in newValue
-* It is done for the inner features processed by DyD², so that the dimension are similar
-* Input:
-*	array: type = int[INDEX][FEATURE], array to shift
-*	size: type = int, size of the array (or last value)
-*	newValue: type = float[], new values to put at the end of the array
-* Output: None
-*/
-void shift2DInner(float array[][INNERFEATURENUMBER], int size, float newValues[]);
-
 
 /*
 * scale
@@ -100,20 +87,6 @@ void shift2DInner(float array[][INNERFEATURENUMBER], int size, float newValues[]
 * Output: None
 */
 void scale(float data[], float min, float max, int size);
-
-/*
-* scale
-* Do a min-max normalization on data set. Calculation is done as follow: data[i] = (data[i] - min) / (max - min)
-* //https://en.wikipedia.org/wiki/Feature_scaling#Rescaling_(min-max_normalization)
-* It is done for a 2D array
-* Input:
-*	returnedMinMax: type = float[2], min and max of data set (returnedMinMax[0] = min, returnedMinMax[1] = max). It must be already initialised with the correct values
-*	data: type = float[INDEX][FEATURES], data set to be scaled
-*	indexSize: type = int, INDEX value
-*	featureNumber: type = int, size of the FEATURES value
-* Output: None
-*/
-void scale2D(float returnedMinMax[], float data[][OUTERFEATURENUMBER], int indexSize, int featureNumber);
 
 /*
 * sortArray

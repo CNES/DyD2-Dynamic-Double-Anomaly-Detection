@@ -195,7 +195,6 @@ float MAD(float data[], int size)
 
 int describeStats(float statsResult[7], float data[], int size)
 {
-	int featureNumber;
 	float minMaxRes[2] = { 0 };
 	minMax(minMaxRes, data, size);
 
@@ -207,5 +206,5 @@ int describeStats(float statsResult[7], float data[], int size)
 	statsResult[5] = skewness(data, size);
 	statsResult[6] = kurtosis(data, size);
 
-	return 0;
+	return 7;
 }

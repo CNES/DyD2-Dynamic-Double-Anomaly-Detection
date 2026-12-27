@@ -72,7 +72,6 @@ void training(float trainingSet[][OUTERFEATURENUMBER], int trainingSize, struct 
 			reachSize = reachableMap(reachablesID, *outerMap, S);
 			for (int i = 0; i < reachSize; i++)
 			{
-				//updateUCluster(&outerMap->uCl[reachablesID[i]], S);
 				setUClusterDensity(&outerMap->uCl[reachablesID[i]], outerMap->uCl[reachablesID[i]].dataNumber + 1, S.date);
 			}
 		}
@@ -159,7 +158,6 @@ void training(float trainingSet[][OUTERFEATURENUMBER], int trainingSize, struct 
 				reachSize = reachableMap(reachablesID, *innerMap, S);
 				for (int i = 0; i < reachSize; i++)
 				{
-					//updateUCluster(&innerMap->uCl[reachablesID[i]], S);
 					setUClusterDensity(&innerMap->uCl[reachablesID[i]], innerMap->uCl[reachablesID[i]].dataNumber + 1, S.date);
 
 				}
@@ -181,21 +179,6 @@ void training(float trainingSet[][OUTERFEATURENUMBER], int trainingSize, struct 
 	}
 	
 	
-
-	/*
-	for (int i = 0; i < outerMap.uClNumber; i++)
-	{
-		outerMap.uCl[i].lastUpdate = 1;
-	}
-
-
-	for (int i = 0; i < innerMap.uClNumber; i++)
-	{
-		innerMap.uCl[i].lastUpdate = 1;
-	}
-	*/
-
-	//iteration = -1; //We put -1 because we update iterations at the beginning and want to start at 0
 
 	printf("\nDyD2 training finished\n");
 }
@@ -274,8 +257,6 @@ void featureExtraction(float window[], struct sample* Sw, float date)
 	features[3] = MAD(window, WINDOWSIZE);
 	features[4] = minMaxRes[0];
 	features[5] = minMaxRes[1];
-	//features[6] = skewness(window, WINDOWSIZE);
-	//features[7] = kurtosis(window, WINDOWSIZE);
 
 
 
@@ -298,8 +279,6 @@ void featureExtractionScaled(float window[], struct sample* Sw,  float date, flo
 	features[3] = MAD(window, WINDOWSIZE);
 	features[4] = minMaxRes[0];
 	features[5] = minMaxRes[1];
-	//features[6] = skewness(window, WINDOWSIZE);
-	//features[7] = kurtosis(window, WINDOWSIZE);
 
 	scale(features, dataMinMax[0], dataMinMax[1], INNERFEATURENUMBER);
 	initSample(Sw, INNERFEATURENUMBER, date, features);
@@ -307,87 +286,37 @@ void featureExtractionScaled(float window[], struct sample* Sw,  float date, flo
 }
 
 
-void mapUpdate(struct sample S, struct map* map, float date, float ageThreshold, float agePenalty, float dataNumberMin, float scoreThreshold, char christoffelObjectPath[])
+void mapUpdate(struct sample S, struct map* map, float date, float ageThreshold, float agePenalty, float dataNumberMin)
 {
-	struct uCluster uCl;
 	int reachSize;
 	int closestuClID;
 	int reachablesID[MAXUCLUSTERS];
 
 
-	//OPTION1: Update only closest uCluster from sample (Note: we still have to update lastUpdate from reachable uCluster to avoid execessive ageing)
+	//Update only closest uCluster from sample (Note: we still have to update lastUpdate from reachable uCluster to avoid execessive ageing)
 	closestuClID = closestUCl(*map, S);
 	updateUCluster(&map->uCl[closestuClID], S);
 	reachSize = reachableMap(reachablesID, *map, S);
-	if (reachSize != 0)
+	for (int i = 0; i < reachSize; i++)
 	{
-		for (int i = 0; i < reachSize; i++)
+		if (reachablesID[i] != closestuClID)
 		{
-			if (reachablesID[i] != closestuClID)
-			{
-				int b = reachablesID[i];
-				setUClusterDensity(&map->uCl[reachablesID[i]], map->uCl[reachablesID[i]].dataNumber + 1, S.date);
-			}
+			setUClusterDensity(&map->uCl[reachablesID[i]], map->uCl[reachablesID[i]].dataNumber + 1, S.date);
 		}
-
 	}
-	
-
-	
-	//OPTION2: Update all reachable uClusters positions
-	/*
-	closestuClID = closestUCl(*map, S);
-	reachSize = reachableMap(reachablesID, *map, S);
-	if (reachSize == 0)
-	{
-		closestuClID = closestUCl(*map, S);
-		updateUCluster(&map->uCl[closestuClID], S);
-	}
-	else
-	{
-		
-		for (int i = 0; i < reachSize; i++)
-		{
-			updateUCluster(&map->uCl[reachablesID[i]], S);
-		}
-		
-	}
-	*/
 
 	//Ageing process
 	mapAgeing(map, date, ageThreshold, agePenalty);
 
-	if ((int)date % 100 == 0)
-	{
-		//printf("\ndate %f\n", date);
-		//fitChristoffel(map, BATPATH, CHRISTOFFELMAPPATH, "predict", christoffelObjectPath);
-		//mapScoring(map, SCORETHRESHOLD);
-	}
-	
-
 	//Replacing obsolete uClusters
 	for (int i = 0; i < map->uClNumber; i++)
 	{
-		//Density check
 		if (map->uCl[i].dataNumber <= dataNumberMin)
 		{
-			//printf("\nuCluster %i replaced because not dense enough\n" , i);
 			initUCluster(&(map->uCl[i]), S, map->uCl[0].size);
 			setUClusterDensity(&(map->uCl[i]), REPLACEDUCLDATANUMBER, S.date);
-			//replaceUCluster(map, uCl, i);
-
-		}
-
-		//Christoffel check
-		if(map->uCl[i].score > scoreThreshold)
-		{
-			//printf("\nuCluster %i replaced because of christoffel score\n", i);
-			initUCluster(&(map->uCl[i]), S, map->uCl[0].size);
-			setUClusterDensity(&(map->uCl[i]), dataNumberMin+1, S.date);
-			//replaceUCluster(map, uCl, i);
 		}
 	}
-	int a = 1;
 }
 
 int resultSave(char postMapPath[], char logFolderPath[], int faultIter, float dataSave[][OUTERFEATURENUMBER * 2], int dataSize, float logSave[][5], float faultLogSave[][3], const struct dyd2State* state, float execTime)
@@ -429,13 +358,11 @@ int resultSave(char postMapPath[], char logFolderPath[], int faultIter, float da
 	fprintf(logFile, "feature number: %i\n", INNERFEATURENUMBER);
 	fprintf(logFile, "age threshold raw uCl: %i\n", OUTERDENSITYTHRESHOLD);
 	fprintf(logFile, "age threshold precise uCl: %i\n", INNERDENSITYTHRESHOLD);
-	fprintf(logFile, "score threshold: %f\n", (float)SCORETHRESHOLD);
+	fprintf(logFile, "score threshold: %f\n", 0.0); //Christoffel update, not implemented. Kept so that the header has always the same length
 	fprintf(logFile, "age penalty: %f\n", AGEPENALTY);
 	fprintf(logFile, "Iteration,Time(s),Value,Scaled_value,Code_Outer,Code_Inner,Reset_State\n");
 	for (int i = 0; i < dataSize; i++)
 	{
-		//printf("Log: %i / %i\n", i, testSize);
-		//fprintf(logFile, "%i\t%f\t%f\t%f\t%i\t%i\t%i\n", RADiterationSave[i], RADtimeTest[i], RADdata[i], RADdataScale[i], RADcodeOuterSave[i], RADcodeInnerSave[i], RADresetSave[i]);
 		fprintf(logFile, "%f,%f,%f,%f,%f,%f,%f\n", logSave[i][0], logSave[i][1], dataSave[i][0], dataSave[i][1], logSave[i][2], logSave[i][3], logSave[i][4]);
 
 	}
@@ -461,8 +388,6 @@ int resultSave(char postMapPath[], char logFolderPath[], int faultIter, float da
 	for (int i = 0; i < faultIter; i++)
 	{
 		faultID = faultLogSave[i][0];
-		//printf("Fault Log: %i / %i\n", i, faultIter);
-		//fprintf(faultLogFile, "%i\t%f\t%f\t%i\n", RADfaultIteration[i], RADfaultTime[i], RADfaultData[i], RADfaultCode[i]);
 		fprintf(faultLogFile, "%f,%f,%f,%f\n", faultLogSave[i][0], faultLogSave[i][1], dataSave[faultID][1], faultLogSave[i][2]);
 	}
 	fclose(faultLogFile);
@@ -487,7 +412,6 @@ static void clearDetection(struct dyd2State* state)
 	for (int i = 0; i < WINDOWSIZE; i++)
 	{
 		state->codeOuterMemory[i] = 0;
-		state->codeInnerMemory[i] = 0;
 	}
 }
 
@@ -583,10 +507,6 @@ void offlinePhase(char trainingPath[], char mapSavePath[], struct map* outerMap,
 			innerMap->uCl[i].dataNumber = INNERDENSITYTHRESHOLD;
 		}
 	}
-
-	//Christoffel part
-	//fitChristoffel(outerMap, BATPATH, CHRISTOFFELMAPPATH, "fit", OUTERCHRISTOFFELPATH);
-	//fitChristoffel(innerMap, BATPATH, CHRISTOFFELMAPPATH, "fit", INNERCHRISTOFFELPATH);
 
 	saveMaps(*outerMap, *innerMap, mapSavePath);
 
@@ -734,7 +654,6 @@ struct dyd2Result dyd2Step(struct dyd2State* state, float date, float observatio
 			}
 			//End of detection
 		}
-		shiftIntArray(state->codeInnerMemory, WINDOWSIZE, state->codeInner);
 
 
 
@@ -743,7 +662,7 @@ struct dyd2Result dyd2Step(struct dyd2State* state, float date, float observatio
 		//Outer map update with current data point and inner map with first point of window
 		if (state->codeOuter == 0 && state->codeInner == 0)
 		{
-			mapUpdate(Sp, &state->outerMap, date, AGELIMIT, AGEPENALTY, OUTERDENSITYTHRESHOLD, SCORETHRESHOLD, OUTERCHRISTOFFELPATH);
+			mapUpdate(Sp, &state->outerMap, date, AGELIMIT, AGEPENALTY, OUTERDENSITYTHRESHOLD);
 		}
 
 
@@ -751,13 +670,9 @@ struct dyd2Result dyd2Step(struct dyd2State* state, float date, float observatio
 		//!!! Have to add the case when a fault occured during the time window !!!
 		if (state->codeInner == 0)
 		{
-			for (int feat = 0; feat < OUTERFEATURENUMBER; feat++)
-			{
-				lastPoint[feat] = state->window[0][feat];
-			}
 			windowToArray(state, tempWindow);
 			featureExtractionScaled(tempWindow, &Sw, delayedDate, state->innerMap.trainMinMax);
-			mapUpdate(Sw, &state->innerMap, delayedDate, AGELIMIT, AGEPENALTY, INNERDENSITYTHRESHOLD, SCORETHRESHOLD, INNERCHRISTOFFELPATH);
+			mapUpdate(Sw, &state->innerMap, delayedDate, AGELIMIT, AGEPENALTY, INNERDENSITYTHRESHOLD);
 
 		}
 
@@ -772,10 +687,10 @@ struct dyd2Result dyd2Step(struct dyd2State* state, float date, float observatio
 			}
 			scale(lastPointScaled, state->outerMap.trainMinMax[0], state->outerMap.trainMinMax[1], OUTERFEATURENUMBER);
 			initSample(&Sp, OUTERFEATURENUMBER, delayedDate, lastPointScaled);
-			mapUpdate(Sp, &state->outerMap, delayedDate, AGELIMIT, AGEPENALTY, OUTERDENSITYTHRESHOLD, SCORETHRESHOLD, OUTERCHRISTOFFELPATH);
+			mapUpdate(Sp, &state->outerMap, delayedDate, AGELIMIT, AGEPENALTY, OUTERDENSITYTHRESHOLD);
 			windowToArray(state, tempWindow);
 			featureExtractionScaled(tempWindow, &Sw, delayedDate, state->innerMap.trainMinMax);
-			mapUpdate(Sw, &state->innerMap, delayedDate, AGELIMIT, AGEPENALTY, INNERDENSITYTHRESHOLD, SCORETHRESHOLD, INNERCHRISTOFFELPATH);
+			mapUpdate(Sw, &state->innerMap, delayedDate, AGELIMIT, AGEPENALTY, INNERDENSITYTHRESHOLD);
 		}
 	}
 
@@ -953,9 +868,6 @@ void printResults(int results[4], float time[], char trainSet[], char testSet[],
 	printf("UCL size inner: %f\n", UCLSIZEINNER);
 	printf("Outer feature number: %i\n", OUTERFEATURENUMBER);
 	printf("Inner feature number: %i\n", INNERFEATURENUMBER);
-	//printf("age threshold raw uCl: %i\n", OUTERDENSITYTHRESHOLD);
-	//printf("age threshold precise uCl: %i\n", INNERDENSITYTHRESHOLD);
-	//printf("score threshold: %f\n", SCORETHRESHOLD);
 	printf("Ageing threshold: %f\n", AGELIMIT);
 	printf("Ageing penalty: %f\n", AGEPENALTY);
 	printf("\nResults are (TP / FP / FN / TN): %i / %i / %i / %i\n", results[0], results[1], results[2], results[3]);
@@ -988,13 +900,10 @@ void validation(char trainFolder[], int trainIteration, char testFolder[], int t
 	//File parameters
 	
 	char trainFileName[] = "/normalCurrent.txt";
-	char testNormalFileName[] = "/normalCurrent.txt";
 	char testFileName[] = "/dataSet.txt";
 	char labelFileName[] = "/statusData.txt";
-	char mkdirStart[] = "mkdir ";
 	char trainFile[500];
 	char testFile[500];
-	char normalTestFileDyD2[500];
 	char labelFile[500];
 	char trainNumber[10];
 	char testNumber[10];
@@ -1041,10 +950,8 @@ void validation(char trainFolder[], int trainIteration, char testFolder[], int t
 			sprintf(testNumber, "%i", testIt);
 			strcat(testFile, testNumber); //C:test/datas5
 			strcpy(labelFile, testFile);
-			strcpy(normalTestFileDyD2, testFile);
 			strcat(testFile, testFileName); //C:test/datas5/dataSet.txt
 			strcat(labelFile, labelFileName); //C:test/datas5/status.txt
-			strcat(normalTestFileDyD2, testNormalFileName);  //C:test/datas5/normalCurrent.txt
 
 			printf("Testing %i/%i on file %s\n", testIt, testIteration, testFile);
 

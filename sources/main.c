@@ -5,18 +5,6 @@
 #include "inout.h"
 
 
-void validationMain()
-{
-	char trainFolder[] = "H:\\DIAG_RAD\\DataSets\\endThesisValidationData\\simulations\\trainSet\\destructiveLatch\\datas";
-	int trainIteration = 1;
-	char testFolder[] = "H:\\DIAG_RAD\\DataSets\\endThesisValidationData\\simulations\\testSet\\smallLinearDeviationMicroLatch\\datas";
-	int testIteration = 1;
-	bool doAnomalyRemoval = false;
-
-	validation(trainFolder, trainIteration, testFolder, testIteration, doAnomalyRemoval);
-}
-
-
 void runDyD2()
 {
 	singleRun(TRAINFILE, TESTFILE, LABELTESTFILE);

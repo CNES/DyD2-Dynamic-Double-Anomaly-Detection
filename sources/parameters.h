@@ -69,23 +69,4 @@ It is here that you can input your own data set to set DyD2
 
 
 
-//Christophel part (NOT YET IMPLEMENTED)
-#define SCORETHRESHOLD 0 // Used for Christoffel
-#define BATPATH "H:\\DIAG_RAD\\Programs\\christoffel-envelope\\tests\\run_Dyd2_christoffel.bat" //Path of the bat file executing christoffel python script
-#define CHRISTOFFELMAPPATH "H:\\DIAG_RAD\\Results\\DyD2\\dummy\\christoffelMap.txt" //Temporary map created to store data while running christoffel
-#define INNERCHRISTOFFELPATH "H:\\DIAG_RAD\\Results\\DyD2\\dummy\\christoffelOuterMap.pkl" //Path to christoffel.pkl object for the outer map
-#define OUTERCHRISTOFFELPATH "H:\\DIAG_RAD\\Results\\DyD2\\dummy\\christoffelInenrMap.pkl" //Path to christoffel.pkl object for the inner map
-
-
-/*
-#include <time.h>
-#include <stdbool.h>
-#include "uCluster.h"
-#include "inout.h"
-#include "math_HCE.h"
-#include "christoffel.h"
-#include "utility.h"
-#include "DyD2.h"
-*/
-
 #endif

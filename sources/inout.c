@@ -304,7 +304,6 @@ int loadUCluster(struct uCluster* uCl, char fileName[], int desiredUClusterNumbe
 					{
 					case 0:
 						//uCluster_number is only used for map, not for uCluster
-						//sscanf(dataSplit1, "%i", &uClusterNumber);
 						break;
 					case 1:
 						sscanf(dataSplit1, "%i", &uCl->featureNumber);

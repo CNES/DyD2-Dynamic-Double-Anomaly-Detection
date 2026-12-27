@@ -15,7 +15,6 @@ https://hal.laas.fr/hal-03609573v2
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h> 
-//#include "parameters.h" //I cannot do that because parameters.h uses struct in uCluster.h
 
 #include "math_HCE.h"
 
@@ -73,15 +72,6 @@ struct map {
 void initSample(struct sample* S, int featNumber, float date, float features[]);
 
 /*
-* printSample
-* Print a sample in the console
-* Input:
-*	S: type = sample, sample to print
-* Output: None
-*/
-void printSample(struct sample S);
-
-/*
 * initUCluster
 * Initialisation of a uCluster structure. You have to give a sample in parameters.
 * Input:
@@ -91,15 +81,6 @@ void printSample(struct sample S);
 * Output: None
 */
 void initUCluster(struct uCluster* uCl, struct sample S, float size[]);
-
-/*
-* printSample
-* Print a uCluster in the console
-* Input:
-*	uCl: type = uCluster, uCluster to print
-* Output: None
-*/
-void printUCluster(struct uCluster uCl);
 
 /*
 * setUClusterDensity
@@ -165,16 +146,6 @@ bool sameFeatureNumber(struct uCluster uCl, struct sample S);
 void initMap(struct map* M);
 
 /*
-* updateUClListMinMax
-* Update the trainMinMax array of the uCluster list. It then can be easily access for further treatment
-* Input:
-*	M: type = pointer to map, map to initialize
-*	minMaxValues: type = array of float, minimum & maximum values to put in the array
-* Output: None
-*/
-void updateUClListMinMax(struct map* M, float minMaxValues[2]);
-
-/*
 * addMap
 * Add a uCluster in the map
 * Input:
@@ -183,16 +154,6 @@ void updateUClListMinMax(struct map* M, float minMaxValues[2]);
 * Output: None
 */
 void addMap(struct map* M, struct uCluster uCl);
-
-
-/*
-* printMap
-* print a map
-* Input:
-*	M: type = map, initialized map
-* Output: None
-*/
-void printMap(struct map M);
 
 
 /*
@@ -238,18 +199,6 @@ int closestUCl(struct map M, struct sample S);
 * Output: type = int, Number of reachable uClusters (correspond to reachableID size)
 */
 int reachableMap(int reachableID[], struct map M, struct sample S);
-
-/*
-* replaceUCluster
-* Replace a uCluster in a detection map.
-* It is mainly used when the density of a uCluster reach a lower threshold and is not used anymore
-* Input:
-*	M: type = pointer to map, initialized map that will be modified
-*	uCl: type = uCluster, initialized uCluster to be placed in the map M
-*   uClusterNumber: type = int, the ID of the uCluster to be replaced in the map M
-* Output: None
-*/
-void replaceUCluster(struct map* M, struct uCluster uCl, int uClusterNumber);
 
 /*
 * setLastUpdate
