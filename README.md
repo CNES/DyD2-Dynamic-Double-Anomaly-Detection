@@ -49,6 +49,12 @@ Only the array sizes (maximum window length, maximum number of µ-clusters...) a
 The detector never reads a file nor prints anything. It is made of *DyD2*, *config*, *uCluster*, *math_HCE* and *utility* in the *sources* folder.
 Train the maps with *training()*, prepare a detector with *dyd2Init()*, then give it each observation with *dyd2Step()*. See *sources/DyD2.h*.
 
+### Tests
+
+Run *make -j test* on Linux. The detections are compared to reference files (*tests/reference*), one observation at a time.
+*make -j sanitize* runs the same tests with memory checks.
+
+
 -------------------------------------------------------------------------------------------------------------------
 ## What is DyD²
 
