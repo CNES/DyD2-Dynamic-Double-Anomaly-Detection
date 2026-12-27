@@ -53,6 +53,7 @@ It is here that you can input your own data set to set DyD2
 #define SKIPPINGLINE 2 //Number of line to skip when reading the data file (in case of headers in the file)
 #define FILESIZEMAX 100000 //Maximum amount of observations in a data set
 #define MAXPATHLENGTH 250 //Maximum legnth of a path name
+#define MAXCHARPERLINE 500 //Maximum number of characters per line in the files
 #define ROWNUMBER 2 //Number of column in the input data file
 #define INDEX 0 //index column selection
 #define FEATUREROW 1 //Dataset column selection

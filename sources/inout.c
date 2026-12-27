@@ -1,518 +1,410 @@
 #include "inout.h"
 
+#include <ctype.h>
+#include <errno.h>
+#include <limits.h>
+#include <math.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 
-void initParser(struct parser* p)
+static FILE* openFile(const char fileName[], const char mode[])
 {
-
-	p->globalParametersNumber = 2;
-	strcpy(p->globalParameters, "[Global_parameters]\n");
-	strcpy(p->minValue, "Min_value: ");
-	strcpy(p->maxValue, "Max_value: ");
-
-	p->uClusterParametersNumber = 9;
-	strcpy(p->newUCluster, "[uCluster]\n");
-	strcpy(p->number, "uCluster_number: ");
-	strcpy(p->featureNumber, "feature_number: ");
-	strcpy(p->dataNumber, "data_number: ");
-	strcpy(p->density, "density: ");
-	strcpy(p->size, "size: ");
-	strcpy(p->center, "center: ");
-	strcpy(p->score, "score: ");
-	strcpy(p->creationDate, "creation_date: ");
-	strcpy(p->lastUpdate, "last_update: ");
-}
-
-int createFile(char fileName[], bool autoOverwrite)
-{
-	FILE* pFile;
-	char input[10];
-
-	if (!autoOverwrite) //We do not check if file already exist if autoOverwritte parameter is true
-	{
-		pFile = fopen(fileName, "r");
-		if (pFile != NULL) //The file already exists
-		{
-			fclose(pFile);
-			printf("Warning in createFile: The file %s already exist\nDo you want to delete it and continue ? (y/n)\n", fileName);
-			scanf("%9s", input);
-			if (strcmp(input, "y") == 0 || strcmp(input, "Y") == 0) //Yes condition: delete overwrite last file
-			{
-				printf("\nOverwriting of file\n");
-			}
-			else
-			{
-				return 1;
-			}
-
-		}
-	}
-
-
-
-	pFile = fopen(fileName, "w");
-	if (pFile != NULL)
-	{
-		fclose(pFile);
-		printf("\nThe file %s was created\n", fileName);
-	}
-	else
-	{
-		printf("\nWARNING in createFile: The file %s was NOT created. Check if the folder already exits\n", fileName);
-		return 1;
-	}
-
-
-	return 0;
-
-}
-
-
-
-int writeData(char fileName[], float data[], int dataSize)
-{
-	FILE* pFile;
-
-	pFile = fopen(fileName, "a");
+	FILE* pFile = fopen(fileName, mode);
 	if (pFile == NULL)
 	{
-		printf("ERROR addData: error opening file %s\n", fileName);
+		fprintf(stderr, "ERROR: cannot open file %s: %s\n", fileName, strerror(errno));
+	}
+	return pFile;
+}
+
+
+static int formatError(const char fileName[], int lineNumber, const char message[])
+{
+	fprintf(stderr, "ERROR: file %s, line %i: %s\n", fileName, lineNumber, message);
+	return IO_FORMAT;
+}
+
+
+//Closes a file that was read. Returns the given result, or IO_READ if the reading was interrupted by an error.
+//Without this check, a damaged file would be mistaken for a shorter one
+static int closeReadFile(FILE* pFile, const char fileName[], int result)
+{
+	if (ferror(pFile))
+	{
+		fprintf(stderr, "ERROR: cannot fully read file %s\n", fileName);
+		result = IO_READ;
+	}
+	fclose(pFile);
+	return result;
+}
+
+
+//Reads a whole line. Returns 1 on success, 0 if there is nothing left to read, or -1 if the line was too long and has been cut
+static int readLine(FILE* pFile, char line[MAXCHARPERLINE])
+{
+	int c;
+
+	if (feof(pFile) || ferror(pFile) || fgets(line, MAXCHARPERLINE, pFile) == NULL)
+	{
+		return 0;
+	}
+	if (strchr(line, '\n') != NULL || feof(pFile) || ferror(pFile))
+	{
 		return 1;
 	}
-
-	for (int i = 0; i < dataSize; i++)
+	c = fgetc(pFile);
+	if (c == EOF || c == '\n')
 	{
-		if (i < dataSize - 1)
+		return 1;
+	}
+	while (c != EOF && c != '\n')
+	{
+		c = fgetc(pFile);
+	}
+	return -1;
+}
+
+
+//Removes the spaces and end of line characters at both ends of a string
+static char* trim(char text[])
+{
+	size_t length;
+
+	while (isspace((unsigned char)*text))
+	{
+		text++;
+	}
+	length = strlen(text);
+	while (length > 0 && isspace((unsigned char)text[length - 1]))
+	{
+		length--;
+	}
+	text[length] = '\0';
+	return text;
+}
+
+
+//Reads floats separated by commas. A missing value is read as NaN.
+//Returns the number of values read, up to maxValues, or -1 if one of them is not a number
+static int parseFloats(char text[], float values[], int maxValues)
+{
+	char* field = text;
+	char* separator;
+	char* end;
+	int number = 0;
+
+	while (field != NULL && number < maxValues)
+	{
+		separator = strchr(field, ',');
+		if (separator != NULL)
 		{
-			fprintf(pFile, "%.9g,", data[i]);
+			*separator = '\0';
 		}
-		if (i >= dataSize - 1)
+		field = trim(field);
+		if (*field == '\0')
 		{
-			fprintf(pFile, "%.9g", data[i]);
+			values[number] = NAN;
+		}
+		else
+		{
+			values[number] = strtof(field, &end);
+			if (*end != '\0')
+			{
+				return -1;
+			}
+		}
+		number++;
+		field = separator != NULL ? separator + 1 : NULL;
+	}
+	return number;
+}
+
+
+static bool parseInt(const char text[], int* value)
+{
+	char* end;
+	long result;
+
+	errno = 0;
+	result = strtol(text, &end, 10);
+	if (end == text || *end != '\0' || errno != 0 || result < INT_MIN || result > INT_MAX)
+	{
+		return false;
+	}
+	*value = (int)result;
+	return true;
+}
+
+
+static bool parseFloat(const char text[], float* value)
+{
+	char* end;
+
+	*value = strtof(text, &end);
+	return end != text && *end == '\0' && isfinite(*value);
+}
+
+
+static int readTableLines(FILE* pFile, const char fileName[], float table[], int maxRows, int columns, int skippedLines)
+{
+	char line[MAXCHARPERLINE];
+	int lineNumber = 0, blankLine = 0, rows = 0;
+	int status, number;
+
+	while ((status = readLine(pFile, line)) != 0)
+	{
+		lineNumber++;
+		if (lineNumber <= skippedLines)
+		{
+			continue;
+		}
+		if (status < 0)
+		{
+			return formatError(fileName, lineNumber, "the line is too long");
+		}
+		if (*trim(line) == '\0')
+		{
+			blankLine = lineNumber;
+			continue;
+		}
+		if (blankLine != 0) //Only allowed at the end of the file, otherwise the data and label files could be misaligned
+		{
+			return formatError(fileName, blankLine, "blank line between two lines of data");
+		}
+		if (rows >= maxRows)
+		{
+			fprintf(stderr, "ERROR: file %s has more than %i lines of data (see FILESIZEMAX in parameters.h)\n", fileName, maxRows);
+			return IO_TOO_LONG;
 		}
 
+		number = parseFloats(line, &table[(size_t)rows * columns], columns);
+		if (number < 0)
+		{
+			return formatError(fileName, lineNumber, "a value is not a number");
+		}
+		if (number < columns)
+		{
+			return formatError(fileName, lineNumber, "some columns are missing");
+		}
+		rows++;
+	}
+	return rows;
+}
+
+
+int readTable(const char fileName[], float table[], int maxRows, int columns, int skippedLines)
+{
+	int rows;
+	FILE* pFile = openFile(fileName, "r");
+
+	if (pFile == NULL)
+	{
+		return IO_OPEN;
+	}
+	rows = readTableLines(pFile, fileName, table, maxRows, columns, skippedLines);
+	return closeReadFile(pFile, fileName, rows);
+}
+
+
+//9 significant digits are enough to read back exactly the same float
+static void writeFloats(FILE* pFile, const char name[], const float values[], int number)
+{
+	fprintf(pFile, "%s: ", name);
+	for (int i = 0; i < number; i++)
+	{
+		fprintf(pFile, i == 0 ? "%.9g" : ",%.9g", values[i]);
 	}
 	fprintf(pFile, "\n");
+}
 
-	fclose(pFile);
 
+int saveMap(const struct map* M, const char fileName[])
+{
+	const struct uCluster* uCl;
+	bool isWritten;
+	FILE* pFile = openFile(fileName, "w");
+
+	if (pFile == NULL)
+	{
+		return IO_OPEN;
+	}
+
+	fprintf(pFile, "[Global_parameters]\n");
+	writeFloats(pFile, "Min_value", &M->trainMinMax[0], 1);
+	writeFloats(pFile, "Max_value", &M->trainMinMax[1], 1);
+	for (int i = 0; i < M->uClNumber; i++)
+	{
+		uCl = &M->uCl[i];
+		fprintf(pFile, "\n[uCluster]\n");
+		fprintf(pFile, "uCluster_number: %i\n", i);
+		fprintf(pFile, "feature_number: %i\n", uCl->featureNumber);
+		fprintf(pFile, "data_number: %i\n", uCl->dataNumber);
+		writeFloats(pFile, "density", &uCl->density, 1);
+		writeFloats(pFile, "size", uCl->size, uCl->featureNumber);
+		writeFloats(pFile, "center", uCl->center, uCl->featureNumber);
+		writeFloats(pFile, "score", &uCl->score, 1);
+		fprintf(pFile, "creation_date: %i\n", uCl->creationDate);
+		fprintf(pFile, "last_update: %i\n", uCl->lastUpdate);
+	}
+
+	isWritten = !ferror(pFile);
+	if (fclose(pFile) != 0 || !isWritten)
+	{
+		fprintf(stderr, "ERROR: cannot write file %s\n", fileName);
+		return IO_WRITE;
+	}
 	return 0;
 }
 
 
-
-int readData(float data[][ROWNUMBER], char fileName[], int rows, int skippingLine)
+//Reads exactly the expected number of finite values
+static bool parseExactFloats(char text[], float values[], int expected)
 {
-	//If error in this fonction, check for the delimiter in dataSplit !
+	float read[MAXFEATURES + 1]; //One more, to detect values in excess
 
-	FILE* pFile;
-	char dataTemp[MAXCHARPERLINE];
-	char* dataSplit;
-	int index = 0, arrayIndex = 0, row = 0, arrayRow = 0, actualLine = 0;
-
-
-
-	pFile = fopen(fileName, "r");
-	if (pFile == NULL)
+	if (parseFloats(text, read, MAXFEATURES + 1) != expected)
 	{
-		printf("\nERROR getData: error opening file %s\n", fileName);
-		return 1;
+		return false;
 	}
-
-	index = arrayIndex = actualLine = arrayRow = 0;
-	while (fgets(dataTemp, MAXCHARPERLINE, pFile) != NULL) //Get the whole line
+	for (int i = 0; i < expected; i++)
 	{
-		if (actualLine >= skippingLine)
+		if (!isfinite(read[i]))
 		{
-			//For below, see https://www.codingame.com/playgrounds/14213/how-to-play-with-strings-in-c/string-split
-			dataSplit = strtok(dataTemp, ","); //Divide the line into values seperated by a comma ","
-			row = 0;
-			while (row < rows) //We continune to search for value until we hit the max number of rows parameter
-			{
-				if (index * row >= FILESIZEMAX * ROWNUMBER)
-				{
-					printf("\nWARNING in readData: data file size (%i) is higher than max size (%i) of data array \n", index * row, FILESIZEMAX * LABELNUMBERDYD2);
-					return -1;
-				}
-
-
-				sscanf(dataSplit, "%f", &data[arrayIndex][arrayRow]);
-				dataSplit = strtok(NULL, ",");
-
-				row++;
-				arrayRow++;
-				if (arrayRow >= ROWNUMBER)
-				{
-					arrayIndex++;
-					arrayRow = 0;
-				}
-			}
-			index++;
+			return false;
 		}
-		actualLine++;
+		values[i] = read[i];
 	}
-
-	fclose(pFile);
-	return index;
+	return true;
 }
 
 
-int writeFile(char fileName[], char string[])
+//Reads the lines of a [uCluster] section, in the order written by saveMap(). Returns NULL, or a message in case of error
+static const char* loadUCluster(FILE* pFile, struct uCluster* uCl, int expectedID, int* lineNumber)
 {
-	FILE* pFile;
+	static const char* const names[] = { "uCluster_number", "feature_number", "data_number", "density", "size", "center", "score", "creation_date", "last_update" };
+	char line[MAXCHARPERLINE];
+	char* value;
+	int ID = -1;
+	bool isValid = false;
 
-	pFile = fopen(fileName, "a");
-	if (pFile == NULL)
+	for (int i = 0; i < (int)(sizeof(names) / sizeof(names[0])); i++)
 	{
-		printf("ERROR addData: error opening file %s\n", fileName);
-		return 1;
+		if (readLine(pFile, line) != 1)
+		{
+			return "the uCluster is not complete";
+		}
+		(*lineNumber)++;
+		value = strchr(line, ':');
+		if (value == NULL)
+		{
+			return "a \"name: value\" line is expected";
+		}
+		*value = '\0';
+		value = trim(value + 1);
+		if (strcmp(trim(line), names[i]) != 0)
+		{
+			return "unexpected name in a uCluster";
+		}
+
+		switch (i)
+		{
+		case 0:
+			isValid = parseInt(value, &ID) && ID == expectedID;
+			break;
+		case 1:
+			isValid = parseInt(value, &uCl->featureNumber) && uCl->featureNumber >= 1 && uCl->featureNumber <= MAXFEATURES;
+			break;
+		case 2:
+			isValid = parseInt(value, &uCl->dataNumber) && uCl->dataNumber >= 1;
+			break;
+		case 3:
+			isValid = parseFloat(value, &uCl->density);
+			break;
+		case 4:
+			isValid = parseExactFloats(value, uCl->size, uCl->featureNumber);
+			break;
+		case 5:
+			isValid = parseExactFloats(value, uCl->center, uCl->featureNumber);
+			break;
+		case 6:
+			isValid = parseFloat(value, &uCl->score);
+			break;
+		case 7:
+			isValid = parseInt(value, &uCl->creationDate);
+			break;
+		case 8:
+			isValid = parseInt(value, &uCl->lastUpdate);
+			break;
+		}
+		if (!isValid)
+		{
+			return "invalid value in a uCluster";
+		}
 	}
-
-	fprintf(pFile, "%s", string);
-
-
-	fclose(pFile);
-
-	return 0;
+	return NULL;
 }
 
 
-int saveUCluster(struct uCluster uCl, char fileName[], int uClusterNumber)
+static int loadMapLines(FILE* pFile, struct map* M, const char fileName[])
 {
-	struct parser p;
-	FILE* pFile;
-
-
-	initParser(&p);
-	pFile = fopen(fileName, "a");
-	if (pFile == NULL)
-	{
-		printf("ERROR addData: error opening file %s\n", fileName);
-		return 1;
-	}
-
-	fprintf(pFile, "\n");
-	fprintf(pFile, "%s", p.newUCluster);
-
-	fprintf(pFile, "%s", p.number);
-	fprintf(pFile, "%i\n", uClusterNumber);
-
-
-	fprintf(pFile, "%s", p.featureNumber);
-	fprintf(pFile, "%i\n", (int)uCl.featureNumber);
-
-
-	fprintf(pFile, "%s", p.dataNumber);
-	fprintf(pFile, "%i\n", (int)uCl.dataNumber);
-
-
-	fprintf(pFile, "%s", p.density);
-	fprintf(pFile, "%.9g\n", (float)uCl.density);
-
-
-	fprintf(pFile, "%s", p.size);
-	for (int i = 0; i < uCl.featureNumber; i++)
-	{
-		if (i < uCl.featureNumber - 1)
-		{
-			fprintf(pFile, "%.9g,", uCl.size[i]);
-		}
-		if (i >= uCl.featureNumber - 1)
-		{
-			fprintf(pFile, "%.9g\n", uCl.size[i]);
-		}
-	}
-
-
-	fprintf(pFile, "%s", p.center);
-	for (int i = 0; i < uCl.featureNumber; i++)
-	{
-		if (i < uCl.featureNumber - 1)
-		{
-			fprintf(pFile, "%.9g,", uCl.center[i]);
-		}
-		if (i >= uCl.featureNumber - 1)
-		{
-			fprintf(pFile, "%.9g\n", uCl.center[i]);
-		}
-	}
-
-	fprintf(pFile, "%s", p.score);
-	fprintf(pFile, "%.9g\n", (float)uCl.score);
-
-	fprintf(pFile, "%s", p.creationDate);
-	fprintf(pFile, "%i\n", (int)uCl.creationDate);
-
-
-	fprintf(pFile, "%s", p.lastUpdate);
-	fprintf(pFile, "%i\n", (int)uCl.lastUpdate);
-
-	fclose(pFile);
-	return 0;
-}
-
-
-
-int loadUCluster(struct uCluster* uCl, char fileName[], int desiredUClusterNumber)
-{
-	struct parser p;
-	FILE* pFile;
-	char dataTemp[MAXCHARPERLINE];
-	int index = 0, uClusterNumber = 0;
-	bool isDesiredUClusterFound = false;
-	char* dataSplit1;
-
-
-	initParser(&p);
-	pFile = fopen(fileName, "r");
-	if (pFile == NULL)
-	{
-		printf("ERROR getData: error opening file %s\n", fileName);
-		return 1;
-	}
-
-	while (fgets(dataTemp, MAXCHARPERLINE, pFile) != NULL && !isDesiredUClusterFound)
-	{
-		//See this for strncmphttp: www.cplusplus.com/reference/cstring/strncmp/
-		if (strncmp(dataTemp, p.newUCluster, strlen(p.newUCluster)) == 0) //Means we found the token [uCluster]
-		{
-
-			//We want to see if this is the desired uCluster number
-			fgets(dataTemp, MAXCHARPERLINE, pFile);
-			dataSplit1 = strtok(dataTemp, " : ");
-			dataSplit1 = strtok(NULL, " : ");
-			sscanf(dataSplit1, "%i", &uClusterNumber);
-
-			if (desiredUClusterNumber == uClusterNumber)//If this is true, we found the desired uCluster
-			{
-				isDesiredUClusterFound = true;
-				for (int i = 1; i < p.uClusterParametersNumber; i++)
-				{
-					if (fgets(dataTemp, MAXCHARPERLINE, pFile) == NULL) //We pass the [uCluster token with this condition
-					{
-						printf("\nWARNING in loadUCluster: Cannot load all uCluster informations. Data file must be corrupted %s\n", fileName);
-						fclose(pFile);
-						return 1;
-					}
-
-					//We get access to wanted parameter by playing with strtok
-					dataSplit1 = strtok(dataTemp, " : ");
-					dataSplit1 = strtok(NULL, " : ");
-
-
-					switch (i)
-					{
-					case 0:
-						//uCluster_number is only used for map, not for uCluster
-						break;
-					case 1:
-						sscanf(dataSplit1, "%i", &uCl->featureNumber);
-						break;
-					case 2:
-						sscanf(dataSplit1, "%i", &uCl->dataNumber);
-						break;
-					case 3:
-						sscanf(dataSplit1, "%f", &uCl->density);
-						break;
-					case 4:
-						index = 0;
-						dataSplit1 = strtok(dataSplit1, ",");
-						while (dataSplit1 != NULL)
-						{
-							if (index >= MAXFEATURES)
-							{
-								printf("\nWARNING in loadUCluster: index %i is higher than max number of features %i\n", index, MAXFEATURES);
-								return 1;
-							}
-							sscanf(dataSplit1, "%f", &uCl->size[index]);
-							dataSplit1 = strtok(NULL, ",");
-							index++;
-
-						}
-						break;
-					case 5:
-						index = 0;
-						dataSplit1 = strtok(dataSplit1, ",");
-						while (dataSplit1 != NULL)
-						{
-							if (index >= MAXFEATURES)
-							{
-								printf("\nWARNING in loadUCluster: index %i is higher than max number of features %i\n", index, MAXFEATURES);
-								return 1;
-							}
-							sscanf(dataSplit1, "%f", &uCl->center[index]);
-							dataSplit1 = strtok(NULL, ",");
-							index++;
-						}
-						break;
-					case 6:
-						sscanf(dataSplit1, "%f", &uCl->score);
-						break;
-					case 7:
-						sscanf(dataSplit1, "%i", &uCl->creationDate);
-						break;
-					case 8:
-						sscanf(dataSplit1, "%i", &uCl->lastUpdate);
-						break;
-					}
-				}
-			}
-		}
-	}
-
-	fclose(pFile);
-	if (!isDesiredUClusterFound) //If we didn't find the disered uCluster in the data file
-	{
-		printf("\nWARNING in loadUCluster: Desired uCluster not found in data file %s", fileName);
-		return 1;
-	}
-
-	return 0;
-}
-
-
-int saveMap(struct map M, char fileName[], float minMaxValues[2])
-{
-	int error = 0;
-	float min[1] = { minMaxValues[0] };
-	float max[1] = { minMaxValues[1] };
-
-	createFile(fileName, true);
-	writeFile(fileName, "[Global_parameters]\n");
-	writeFile(fileName, "Min_value: ");
-	writeData(fileName, min, 1);
-	writeFile(fileName, "Max_value: ");
-	writeData(fileName, max, 1);
-
-	for (int i = 0; i < M.uClNumber; i++)
-	{
-		error = saveUCluster(M.uCl[i], fileName, i);
-	}
-	return error;
-}
-
-int loadMap(struct map* M, char fileName[], float minMaxValues[2])
-{
+	char line[MAXCHARPERLINE];
 	struct uCluster uCl;
-	initMap(M);
+	const char* error;
+	char* text;
+	int lineNumber = 0;
+	bool hasMin = false, hasMax = false;
 
-	//We first have to know how many uCluster are stored in the file
-	struct parser p;
-	FILE* pFile;
-	char dataTemp[MAXCHARPERLINE];
-	char* dataSplit1;
-	int uClusterNumber = 0;
-
-	initParser(&p);
-	pFile = fopen(fileName, "r");
-	if (pFile == NULL)
+	while (readLine(pFile, line) != 0)
 	{
-		printf("ERROR getData: error opening file %s\n", fileName);
-		return 1;
-	}
-
-	while (fgets(dataTemp, MAXCHARPERLINE, pFile) != NULL)
-	{
-		//Get global parameters
-		if (strncmp(dataTemp, p.globalParameters, strlen(p.globalParameters)) == 0) //Means we found the token [Global_parameters]
+		lineNumber++;
+		text = trim(line);
+		if (strcmp(text, "[uCluster]") == 0)
 		{
-			for (int i = 0; i < p.globalParametersNumber; i++)
+			error = loadUCluster(pFile, &uCl, M->uClNumber, &lineNumber);
+			if (error != NULL)
 			{
-				if (fgets(dataTemp, MAXCHARPERLINE, pFile) == NULL)
-				{
-					printf("\nWARNING in loadMap: Cannot load all global Parameters. Data file must be corrupted %s\n", fileName);
-					fclose(pFile);
-					return 1;
-				}
-
-				//We get access to wanted parameter by playing with strtok
-				dataSplit1 = strtok(dataTemp, " : ");
-				dataSplit1 = strtok(NULL, " : ");
-
-				switch (i)
-				{
-				case 0:
-					sscanf(dataSplit1, "%f", &minMaxValues[0]);
-					break;
-				case 1:
-					sscanf(dataSplit1, "%f", &minMaxValues[1]);
-					break;
-				}
+				return formatError(fileName, lineNumber, error);
+			}
+			if (!addMap(M, uCl))
+			{
+				return formatError(fileName, lineNumber, "too many uClusters (see MAXUCLUSTERS in uCluster.h)");
 			}
 		}
-
-		//Get uCluster number
-		//See this for strncmphttp: www.cplusplus.com/reference/cstring/strncmp/
-		if (strncmp(dataTemp, p.newUCluster, strlen(p.newUCluster)) == 0) //Means we found the token [uCluster]
+		else if (strncmp(text, "Min_value:", 10) == 0)
 		{
-			uClusterNumber++;
+			hasMin = parseFloat(trim(text + 10), &M->trainMinMax[0]);
 		}
-
-
+		else if (strncmp(text, "Max_value:", 10) == 0)
+		{
+			hasMax = parseFloat(trim(text + 10), &M->trainMinMax[1]);
+		}
+		else if (*text != '\0' && strcmp(text, "[Global_parameters]") != 0)
+		{
+			return formatError(fileName, lineNumber, "unexpected content in a map file");
+		}
 	}
-
-
-	for (int i = 0; i < uClusterNumber; i++)
+	if (!hasMin || !hasMax)
 	{
-		loadUCluster(&uCl, fileName, i);
-		addMap(M, uCl);
+		return formatError(fileName, lineNumber, "Min_value or Max_value is missing or invalid");
 	}
-
-	fclose(pFile);
 	return 0;
 }
 
 
-int getLabels(char labelFile[], float labels[][LABELNUMBERDYD2], int labelsNumber, int skippingLines)
+int loadMap(struct map* M, const char fileName[])
 {
-
+	int error;
 	FILE* pFile;
-	char dataTemp[MAXCHARPERLINE];
-	char* dataSplit;
-	int index = 0, arrayIndex = 0, row = 0, arrayRow = 0, actualLine = 0;
 
-
-
-	pFile = fopen(labelFile, "r");
+	initMap(M);
+	pFile = openFile(fileName, "r");
 	if (pFile == NULL)
 	{
-		printf("\nERROR getData: error opening file %s\n", labelFile);
-		return 1;
+		return IO_OPEN;
 	}
-
-	index = arrayIndex = actualLine = arrayRow = 0;
-	while (fgets(dataTemp, MAXCHARPERLINE, pFile) != NULL) //Get the whole line
-	{
-		if (actualLine >= skippingLines)
-		{
-			//For below, see https://www.codingame.com/playgrounds/14213/how-to-play-with-strings-in-c/string-split
-			dataSplit = strtok(dataTemp, ","); //Divide the line into values seperated by a comma ","
-			row = 0;
-			while (row < labelsNumber) //We continune to search for value until we hit the max number of rows parameter
-			{
-				if (index * row >= FILESIZEMAX * LABELNUMBERDYD2)
-				{
-					printf("\nWARNING in readData: data file size (%i) is higher than max size (%i) of data array \n", index * row, FILESIZEMAX * LABELNUMBERDYD2);
-					return -1;
-				}
-
-
-				sscanf(dataSplit, "%f", &labels[arrayIndex][arrayRow]);
-				dataSplit = strtok(NULL, ",");
-
-				row++;
-				arrayRow++;
-				if (arrayRow >= LABELNUMBERDYD2)
-				{
-					arrayIndex++;
-					arrayRow = 0;
-				}
-			}
-			index++;
-		}
-		actualLine++;
-	}
-
-	fclose(pFile);
-	return index;
+	error = loadMapLines(pFile, M, fileName);
+	return closeReadFile(pFile, fileName, error);
 }

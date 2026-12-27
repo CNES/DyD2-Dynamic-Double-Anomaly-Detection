@@ -16,7 +16,19 @@ static float faultLogSave[FILESIZEMAX][FAULTLOGROWDYD2]; // [faultIteration, fau
 static float testLabels[FILESIZEMAX][LABELNUMBERDYD2]; //Labels of the test set
 
 
-void saveMaps(struct map outerMap, struct map innerMap, char savePath[])
+//Returns false if there is not exactly one label per observation
+static bool checkLabelNumber(char labelFile[], int labelNumber, int testSize)
+{
+	if (labelNumber != testSize)
+	{
+		fprintf(stderr, "ERROR: file %s has %i labels for %i observations\n", labelFile, labelNumber, testSize);
+		return false;
+	}
+	return true;
+}
+
+
+bool saveMaps(struct map outerMap, struct map innerMap, char savePath[])
 {
 	char outerPath[MAXPATHLENGTH] = "";
 	char innerPath[MAXPATHLENGTH] = "";
@@ -29,14 +41,16 @@ void saveMaps(struct map outerMap, struct map innerMap, char savePath[])
 
 
 	printf("\nMap saving\n");
-	saveMap(outerMap, outerPath, outerMap.trainMinMax);
+	if (saveMap(&outerMap, outerPath) != 0 || saveMap(&innerMap, innerPath) != 0)
+	{
+		return false;
+	}
 	printf("Outer map has %i uClusters\n", outerMap.uClNumber);
 
-	saveMap(innerMap, innerPath, innerMap.trainMinMax);
 	printf("Inner map has %i uClusters\n", innerMap.uClNumber);
 
 	printf("\nMap saving done\n");
-
+	return true;
 }
 
 
@@ -73,8 +87,7 @@ int resultSave(char postMapPath[], char logFolderPath[], int faultIter, float da
 	strcat(postInnerPath, "innerMapPost.txt");
 
 	//Log init
-	createFile(logPath, true);
-	logFile = fopen(logPath, "a");
+	logFile = fopen(logPath, "w");
 	if (logFile == NULL)
 	{
 		printf("ERROR resultSave: error opening file %s\n", logPath);
@@ -100,23 +113,19 @@ int resultSave(char postMapPath[], char logFolderPath[], int faultIter, float da
 	}
 	fclose(logFile);
 
-	createFile(faultLogPath, true);
-	writeFile(faultLogPath, "Fault log of Dyd2\n");
-	writeFile(faultLogPath, "Iteration,Time(s),Value,Code\n");
-
 	//Saving
 	printf("\n%i faults were recorded for %i samples", faultIter, dataSize);
 	printf("\n%f seconds past", execTime);
 	printf("\nSave in progress...\n");
-	
-	
 
-	faultLogFile = fopen(faultLogPath, "a");
+	faultLogFile = fopen(faultLogPath, "w");
 	if (faultLogFile == NULL)
 	{
 		printf("ERROR resultSave: error opening file %s\n", faultLogPath);
 		return 1;
 	}
+	fprintf(faultLogFile, "Fault log of Dyd2\n");
+	fprintf(faultLogFile, "Iteration,Time(s),Value,Code\n");
 	for (int i = 0; i < faultIter; i++)
 	{
 		faultID = faultLogSave[i][0];
@@ -124,11 +133,10 @@ int resultSave(char postMapPath[], char logFolderPath[], int faultIter, float da
 	}
 	fclose(faultLogFile);
 	
-	//saveMap takes a non-const min/max array, so pass a copy
-	float outerMinMax[2] = { state->outerMap.trainMinMax[0], state->outerMap.trainMinMax[1] };
-	float innerMinMax[2] = { state->innerMap.trainMinMax[0], state->innerMap.trainMinMax[1] };
-	saveMap(state->outerMap, postOuterPath, outerMinMax);
-	saveMap(state->innerMap, postInnerPath, innerMinMax);
+	if (saveMap(&state->outerMap, postOuterPath) != 0 || saveMap(&state->innerMap, postInnerPath) != 0)
+	{
+		return 1;
+	}
 
 	printf("Save complete!\n");
 	return 0;
@@ -137,11 +145,15 @@ int resultSave(char postMapPath[], char logFolderPath[], int faultIter, float da
 
 
 //Data set must have time on first row !
-void offlinePhase(char trainingPath[], char mapSavePath[], struct map* outerMap, struct map* innerMap)
+bool offlinePhase(char trainingPath[], char mapSavePath[], struct map* outerMap, struct map* innerMap)
 {
 	int trainingSize;
 
-	trainingSize = readData(setFromFile, trainingPath, ROWNUMBER, SKIPPINGLINE);
+	trainingSize = readTable(trainingPath, &setFromFile[0][0], FILESIZEMAX, ROWNUMBER, SKIPPINGLINE);
+	if (trainingSize <= 0)
+	{
+		return false;
+	}
 	for (int i = 0; i < trainingSize; i++)
 	{
 		for (int feat = 0; feat < OUTERFEATURENUMBER; feat++)
@@ -172,7 +184,7 @@ void offlinePhase(char trainingPath[], char mapSavePath[], struct map* outerMap,
 		}
 	}
 
-	saveMaps(*outerMap, *innerMap, mapSavePath);
+	return saveMaps(*outerMap, *innerMap, mapSavePath);
 
 
 }
@@ -196,7 +208,11 @@ int onlinePhase(struct dyd2State* state, char testPath[], float labels[][LABELNU
 	memset(faultLogSave, 0, sizeof(faultLogSave));
 
 	//OPTION1: Test data pre-recorded in a file
-	testSize = readData(setFromFile, testPath, ROWNUMBER, SKIPPINGLINE);
+	testSize = readTable(testPath, &setFromFile[0][0], FILESIZEMAX, ROWNUMBER, SKIPPINGLINE);
+	if (testSize <= 0)
+	{
+		return -1;
+	}
 
 	for (int iteration = 0; iteration < testSize; iteration++)
 	{
@@ -246,7 +262,10 @@ int onlinePhase(struct dyd2State* state, char testPath[], float labels[][LABELNU
 	//Result save
 	endTime = clock();
 	*execTime = (float)(endTime - startTime) / CLOCKS_PER_SEC;
-	resultSave(postMapSavePath, logPath, faultIter, dataSave, testSize, logSave, faultLogSave, state, *execTime);
+	if (resultSave(postMapSavePath, logPath, faultIter, dataSave, testSize, logSave, faultLogSave, state, *execTime) != 0)
+	{
+		return -1;
+	}
 
 	return testSize;
 
@@ -363,7 +382,7 @@ void printResults(int results[4], float time[], char trainSet[], char testSet[],
 }
 
 
-void validation(char trainFolder[], int trainIteration, char testFolder[], int testIteration, bool doAnomalyRemoval)
+bool validation(char trainFolder[], int trainIteration, char testFolder[], int testIteration, bool doAnomalyRemoval)
 {
 	//File parameters
 	
@@ -385,6 +404,7 @@ void validation(char trainFolder[], int trainIteration, char testFolder[], int t
 	//Results parameters
 	int confMatrix[4] = { 0,0,0,0 };
 	int testSize = 0;
+	int labelNumber = 0;
 	float execTime[100] = { -1 };
 
 	//Map path initisalisation
@@ -405,13 +425,18 @@ void validation(char trainFolder[], int trainIteration, char testFolder[], int t
 		printf("\nTraining %i/%i on file %s\n", trainingIt, trainIteration, trainFile);
 
 		//Training
-		offlinePhase(trainFile, MAPPATH, &outerMap, &innerMap);
+		if (!offlinePhase(trainFile, MAPPATH, &outerMap, &innerMap))
+		{
+			return false;
+		}
 
 		for (int testIt = 1; testIt <= testIteration; testIt++)
 		{
 			//Loading trained map
-			loadMap(&outerMap, outerPath, outerMap.trainMinMax);
-			loadMap(&innerMap, innerPath, innerMap.trainMinMax);
+			if (loadMap(&outerMap, outerPath) != 0 || loadMap(&innerMap, innerPath) != 0)
+			{
+				return false;
+			}
 
 			//Testing folder name initialisation
 			strcpy(testFile, testFolder); //C:test/datas
@@ -425,44 +450,58 @@ void validation(char trainFolder[], int trainIteration, char testFolder[], int t
 
 
 			//Testing
-			getLabels(labelFile, testLabels, LABELNUMBERDYD2, LABELSKIPPINGLINE);
+			labelNumber = readTable(labelFile, &testLabels[0][0], FILESIZEMAX, LABELNUMBERDYD2, LABELSKIPPINGLINE);
 			dyd2Init(&detector, &outerMap, &innerMap);
 			testSize = onlinePhase(&detector, testFile, testLabels, POSTMAPPATH, LOGPATH, &execTime[testIt-1]);
+			if (testSize < 0 || !checkLabelNumber(labelFile, labelNumber, testSize))
+			{
+				return false;
+			}
 			confusionMatrix(confMatrix, logSave, testLabels, LABELROW, FAULTVALUE, testSize, doAnomalyRemoval);
 		}
 
 
 	}
 	printResults(confMatrix, execTime, trainFolder, testFolder, labelFileName, testIteration);
+	return true;
 }
 
 
-void singleRun(char trainFile[], char testFile[], char labelFile[])
+bool singleRun(char trainFile[], char testFile[], char labelFile[])
 {
 	//Trained maps and detector. Static because they are too large for the stack (about 110 KB per map)
 	static struct map outerMap, innerMap;
 	static struct dyd2State detector;
 	int confMatrix[4] = { 0,0,0,0 };
 	int testSize = 0;
+	int labelNumber = 0;
 	float execTime[1] = { 0 };
 	bool hasLabels = strcmp(labelFile, "NONE") != 0;
 
 	printf("\nDyD2 Start training on file: %s", trainFile);
-	offlinePhase(trainFile, MAPPATH, &outerMap, &innerMap);
+	if (!offlinePhase(trainFile, MAPPATH, &outerMap, &innerMap))
+	{
+		return false;
+	}
 
 	//Labels are loaded before testing so that the label-based reset policies can use them
 	if (hasLabels)
 	{
-		getLabels(labelFile, testLabels, LABELNUMBERDYD2, LABELSKIPPINGLINE);
+		labelNumber = readTable(labelFile, &testLabels[0][0], FILESIZEMAX, LABELNUMBERDYD2, LABELSKIPPINGLINE);
 	}
 
 	printf("\nDyD2 Start testing on file: %s", testFile);
 	dyd2Init(&detector, &outerMap, &innerMap);
 	testSize = onlinePhase(&detector, testFile, hasLabels ? testLabels : NULL, POSTMAPPATH, LOGPATH, &execTime[0]);
 
+	if (testSize < 0 || (hasLabels && !checkLabelNumber(labelFile, labelNumber, testSize)))
+	{
+		return false;
+	}
 	if (hasLabels)
 	{
 		confusionMatrix(confMatrix, logSave, testLabels, LABELROW, FAULTVALUE, testSize, false);
 		printResults(confMatrix, execTime, trainFile, testFile, labelFile, 1);
 	}
+	return true;
 }

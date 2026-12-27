@@ -5,36 +5,38 @@
 #include "experiment.h"
 
 
-void runDyD2()
+bool runDyD2(void)
 {
-	singleRun(TRAINFILE, TESTFILE, LABELTESTFILE);
+	return singleRun(TRAINFILE, TESTFILE, LABELTESTFILE);
 }
 
 
 int main(void)
 {
+	bool isDone = false;
+
 	if (DOCROSSVALIDATION)
 	{
 		switch (WHICHDATASET)
 		{
 			case 0:
-				validation("datas/trainSet/heavyIon/datas", 2, "datas/testSet/heavyIon/datas", 3, false);
+				isDone = validation("datas/trainSet/heavyIon/datas", 2, "datas/testSet/heavyIon/datas", 3, false);
 				break;
 		
 			case 1:
-				validation("datas/trainSet/simulation/datas", 2, "datas/testSet/destructiveAnomalies/datas", 4, false);
+				isDone = validation("datas/trainSet/simulation/datas", 2, "datas/testSet/destructiveAnomalies/datas", 4, false);
 				break;
 		
 			case 2:
-				validation("datas/trainSet/simulation/datas", 2, "datas/testSet/smallAnomalies/datas", 4, true);
+				isDone = validation("datas/trainSet/simulation/datas", 2, "datas/testSet/smallAnomalies/datas", 4, true);
 				break;
 		
 			case 3:
-				validation("datas/trainSet/simulation/datas", 2, "datas/testSet/dynamicDestructiveAnomalies/datas", 2, false);
+				isDone = validation("datas/trainSet/simulation/datas", 2, "datas/testSet/dynamicDestructiveAnomalies/datas", 2, false);
 				break;
 		
 			case 4:
-				validation("datas/trainSet/simulation/datas", 2, "datas/testSet/dynamicSmallAnomalies/datas", 2, true);
+				isDone = validation("datas/trainSet/simulation/datas", 2, "datas/testSet/dynamicSmallAnomalies/datas", 2, true);
 				break;
 
 			default:
@@ -43,8 +45,8 @@ int main(void)
 	}
 	else
 	{
-		runDyD2();
+		isDone = runDyD2();
 	}
-	return 0;
+	return isDone ? 0 : 1;
 }
 

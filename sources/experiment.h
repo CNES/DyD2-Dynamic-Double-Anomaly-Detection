@@ -19,9 +19,9 @@ None of this is needed to embed the detector, which is in DyD2.h.
 *	outerMap: type = pointer to map, outer map of DyD² to initialised
 *	innerMap: type = pointer to map, inner map of DyD² to initialised
 *	savePath: type = string, path to the folder where the maps will be saved
-* Output: None
+* Output: type = bool, false if a file cannot be used. A message is then printed on stderr
 */
-void saveMaps(struct map outerMap, struct map innerMap, char savePath[]);
+bool saveMaps(struct map outerMap, struct map innerMap, char savePath[]);
 
 /*
 * dataAcquisition
@@ -75,9 +75,9 @@ int resultSave(char postMapPath[], char logFolderPath[], int faultIter, float da
 *	mapSavePath: type = string, path to the folder to save the two maps
 *	outerMap: type = pointer to map, outer map to train
 *	innerMap: type = pointer to map, inner map to train
-* Output: None
+* Output: type = bool, false if a file cannot be used. A message is then printed on stderr
 */
-void offlinePhase(char trainingPath[], char mapSavePath[], struct map* outerMap, struct map* innerMap);
+bool offlinePhase(char trainingPath[], char mapSavePath[], struct map* outerMap, struct map* innerMap);
 
 /*
 * onlinePhase
@@ -92,7 +92,7 @@ void offlinePhase(char trainingPath[], char mapSavePath[], struct map* outerMap,
 *	logPath: type = string, path to the folder to save the log file after the detection phase
 *	execTime: type = pointer to float, receives the execution time of the detection phase in seconds
 * Output:
-	testSize: type = int, return the size of the test set
+	testSize: type = int, return the size of the test set, or -1 if a file cannot be used
 */
 int onlinePhase(struct dyd2State* state, char testPath[], float labels[][LABELNUMBERDYD2], char postMapSavePath[], char logPath[], float* execTime);
 
@@ -143,9 +143,9 @@ void printResults(int results[4], float time[], char trainSet[], char testSet[],
 *	testFolder: type = string, path of the folder containing the M test set
 *	testIteration: type = int, Number M of test files in the folder
 *	doAnomalyRemoval: type = bool, True to activate: when a TP is detected, count all following consecutive positive values as TP (for the confusionMatric() function)
-* Output: None
+* Output: type = bool, false if a file cannot be used. A message is then printed on stderr
 */
-void validation(char trainFolder[], int trainIteration, char testFolder[], int testIteration, bool doAnomalyRemoval);
+bool validation(char trainFolder[], int trainIteration, char testFolder[], int testIteration, bool doAnomalyRemoval);
 
 /*
 * singleRun
@@ -157,8 +157,8 @@ void validation(char trainFolder[], int trainIteration, char testFolder[], int t
 *	trainFile: type = string, path of the file containing the train set
 *	testFile: type = string, path of the file containing the test set
 *	labelFile: type = string, path of the label file of the test set, or "NONE" if not available
-* Output: None
+* Output: type = bool, false if a file cannot be used. A message is then printed on stderr
 */
-void singleRun(char trainFile[], char testFile[], char labelFile[]);
+bool singleRun(char trainFile[], char testFile[], char labelFile[]);
 
 #endif
